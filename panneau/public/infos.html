@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171a19">
+<title>Infos en jeu</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="spectre.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spectre ORGA">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="infos.css">
+<script type="module" src="infos.js"></script>
+</head>
+<body class="page-infos">
+<nav class="barre">
+  <a href="./">Commandes</a>
+  <button type="button" id="flotter">Garder au-dessus du jeu</button>
+</nav>
+<p id="aide" class="aide" role="status" hidden></p>
+<div id="place">
+  <main id="tableau" class="tableau">
+    <p id="alerte" class="alerte" role="status" hidden></p>
+    <header class="titre">
+      <h1 id="qui">Infos en jeu</h1>
+      <p id="lieu"></p>
+    </header>
+
+    <section id="vol" class="vol" aria-label="Vol" hidden>
+      <div class="vitesse"><output id="vitesse">—</output><span class="unite" id="unite">km/h</span><span id="mode" class="mode"></span></div>
+      <dl class="mesures">
+        <div><dt>Altitude</dt><dd id="altitude">—</dd></div>
+        <div><dt>Sol</dt><dd id="sol">—</dd></div>
+        <div><dt>Vario</dt><dd id="vario">—</dd></div>
+        <div><dt>Cap</dt><dd id="cap">—</dd></div>
+        <div><dt>G</dt><dd id="g">—</dd></div>
+      </dl>
+      <div id="jauges" class="jauges"></div>
+    </section>
+
+    <section id="quantum" class="saut" aria-label="Quantum" hidden>
+      <p class="saut-ligne"><strong id="q-etat"></strong><span id="q-cible"></span></p>
+      <p id="q-arrivee" class="saut-arrivee"></p>
+      <p id="q-detail" class="saut-detail"></p>
+      <progress id="q-barre" max="1" value="0" aria-label="Préparation du saut"></progress>
+    </section>
+
+    <section id="vitaux" class="vitaux" aria-label="État du personnage"></section>
+
+    <dl id="milieu" class="mesures milieu" hidden>
+      <div><dt>Pouls</dt><dd id="pouls">—</dd></div>
+      <div><dt>Corps</dt><dd id="corps">—</dd></div>
+      <div><dt>Dehors</dt><dd id="dehors">—</dd></div>
+      <div><dt>Gravité</dt><dd id="gravite">—</dd></div>
+      <div><dt>Air</dt><dd id="air">—</dd></div>
+    </dl>
+  </main>
+</div>
+</body>
+</html>

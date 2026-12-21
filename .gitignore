@@ -1,0 +1,12 @@
+# Personnel : phrase secrète, appareils associés, historique, signature
+*.local.json
+*.log
+applis/android/signature/
+sauvegarde/
+.fenetre/
+.claude/
+# Fabriqué
+target/
+applis/sortie/
+applis/bureau/gen/
+/Spectre ORGA.exe

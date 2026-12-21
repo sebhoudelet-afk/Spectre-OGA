@@ -1,0 +1,16 @@
+:root { color-scheme: dark; --encre: #efeadb; --discret: #a3aba5; --creux: #2a2f2d; font: 400 18px/1.45 Bahnschrift, "DIN Alternate", "Roboto Condensed", sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { min-height: 100vh; padding: 6vh 1.5rem; background: linear-gradient(120deg, #0d1114, #26343a) fixed; color: var(--encre); }
+main { max-width: 34rem; margin: 0 auto; display: grid; gap: 1rem; }
+img { width: 8.5rem; height: 8.5rem; border-radius: 50%; filter: brightness(1.6); }
+h1 { font-size: 2.25rem; line-height: 1.1; font-weight: 600; } h2 { font-size: 1.25rem; font-weight: 600; margin-top: 1rem; }
+section, form { display: grid; gap: .75rem; } ul { padding: 0; list-style: none; display: grid; gap: .5rem; }
+#etat, label { color: var(--discret); } #souci { color: #ffb52e; } #souci:empty, #etat:empty { display: none; }
+button, input { min-height: 3rem; padding: 0 1.25rem; font: inherit; color: inherit; background: var(--creux); border: 2px solid transparent; border-radius: 6px; }
+button { cursor: pointer; } button:hover { background: #3a413e; } button:disabled { opacity: .5; cursor: default; }
+.principal { background: var(--encre); color: #14110a; font-weight: 600; } .principal:hover { background: #fff; }
+form div { display: flex; flex-wrap: wrap; gap: .75rem; } input { flex: 1; min-width: 12rem; background: #0f1211; border-color: var(--creux); }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
+#pcs button { width: 100%; text-align: left; }
+.mention { margin-top: 2rem; color: var(--discret); font-size: .875rem; }

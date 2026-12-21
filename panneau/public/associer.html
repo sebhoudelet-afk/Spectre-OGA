@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1114">
+<!-- Pas de manifeste ici : sur iPhone, l'icône doit rouvrir cette adresse avec son code. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spectre ORGA">
+<title>Spectre ORGA</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="stylesheet" href="pages.css">
+<script type="module" src="associer.js"></script>
+</head>
+<body>
+<main class="accueil">
+  <img class="logo" src="logo-orga.png" alt="Logo Spectre, Resource and Piracy">
+
+  <section id="ios" hidden>
+    <h1>Installer sur votre <span id="appareil">iPhone</span></h1>
+    <ol>
+      <li>Dans Safari, touchez <b>Partager</b> <svg class="partage" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.500 12 2.500l4 4M7 10H5v11h14V10h-2"/></svg>.</li>
+      <li>Choisissez <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li>
+      <li>Ouvrez <b>Spectre ORGA</b> depuis l'écran d'accueil : l'appli s'associe toute seule.</li>
+    </ol>
+    <p class="discret">Faites-le dans les 10 minutes, tant que le code affiché sur le PC est valable.</p>
+    <div class="boutons"><button type="button" id="sans-installer">Continuer sans installer</button></div>
+  </section>
+
+  <section id="saisie" hidden>
+    <h1>Associer cet appareil</h1>
+    <p>Sur le PC de jeu, ouvrez l'appli puis <b>Mes appareils</b>, et recopiez le code à 6 chiffres.</p>
+    <form id="formulaire" class="boutons">
+      <label class="discret" for="code">Code</label>
+      <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+      <button type="submit" class="principal">Associer</button>
+    </form>
+    <p id="erreur" class="erreur" role="alert"></p>
+  </section>
+
+  <section id="pret" hidden>
+    <h1>C'est associé</h1>
+    <div class="boutons"><a id="ouvrir" class="bouton principal" href="bord.html">Ouvrir le tableau de bord</a></div>
+    <div id="conseil"></div>
+  </section>
+  <p class="mention">Projet de joueurs, non officiel et indépendant. Ni approuvé ni soutenu par RSI ou Cloud Imperium Games.</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1114">
+<title>Mes appareils</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="pages.css">
+<script type="module" src="appareils.js"></script>
+</head>
+<body>
+<main>
+  <div class="boutons"><a class="bouton" href="bord.html">Retour au tableau de bord</a></div>
+  <header class="entete"><img class="logo" src="logo-orga.png" alt="Logo Spectre, Resource and Piracy"><h1>Votre tableau de bord sur vos autres appareils</h1></header>
+
+  <section id="ferme" class="carte" hidden>
+    <p>Téléphone, tablette, Mac ou autre PC : tout appareil de la maison peut afficher vos infos et vos commandes, à condition d'être sur le même réseau que ce PC.</p>
+    <p class="discret">Chaque appareil doit être associé avec un code affiché ici. La liaison n'est pas chiffrée : activez-la seulement sur votre réseau privé. Si Windows demande d'autoriser l'appli sur le réseau, acceptez.</p>
+    <div class="boutons"><button type="button" id="activer" class="principal">Autoriser mes appareils</button></div>
+  </section>
+
+  <section id="ajout" class="carte ajout" hidden>
+    <svg id="qr" class="qr" role="img" aria-label="QR code à viser avec l'appareil photo du téléphone"><path id="qr-trait"/></svg>
+    <div class="pas">
+      <div><h2>Téléphone ou tablette</h2><p>Connectez-le au même Wi-Fi que ce PC, puis visez ce carré avec son appareil photo.</p></div>
+      <div><h2>Mac ou autre PC</h2><p>Ouvrez <span id="adresse" class="adresse"></span> dans son navigateur et saisissez ce code :</p></div>
+      <p id="code-pc" class="code"></p>
+      <p id="reste" class="discret"></p>
+    </div>
+  </section>
+
+  <section id="fini" class="carte" hidden>
+    <h2 id="fini-titre"></h2>
+    <div class="boutons"><button type="button" id="autre" class="principal">Ajouter un appareil</button></div>
+  </section>
+
+  <section id="liste" class="carte" hidden>
+    <h2>Appareils associés</h2>
+    <ul id="appareils" class="appareils"></ul>
+    <div class="boutons"><button type="button" id="couper">Couper l'accès de tous les appareils</button></div>
+    <p class="discret">Ils restent associés et reviendront quand vous rouvrirez l'accès. « Retirer » les oublie pour de bon.</p>
+  </section>
+  <p id="souci" class="erreur" role="status"></p>
+  <p class="mention">Projet de joueurs, non officiel et indépendant. Ni approuvé ni soutenu par RSI ou Cloud Imperium Games.</p>
+</main>
+</body>
+</html>

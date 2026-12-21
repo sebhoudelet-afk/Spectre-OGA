@@ -1,0 +1,69 @@
+# Assemble les applis Mac et Linux, qui ne peuvent l'être que sur un Mac et un Linux,
+# puis les ouvre pour de vrai et garde une capture d'écran.
+# Lancement à la main : onglet Actions, « Applis Mac et Linux », Run workflow.
+name: Applis Mac et Linux
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - run: npx --yes @tauri-apps/cli@2 build --target universal-apple-darwin --bundles app,dmg
+        working-directory: applis/bureau
+      - name: Vérifier et ouvrir l'appli
+        run: |
+          APP="applis/bureau/target/universal-apple-darwin/release/bundle/macos/Spectre ORGA.app"
+          codesign --verify --deep --strict "$APP"
+          lipo -archs "$APP/Contents/MacOS/spectre-orga"
+          node panneau/serveur.js --demo --reseau > serveur.log 2>&1 &
+          sleep 3
+          open "$APP"
+          sleep 15
+          screencapture -x capture-mac.png || true
+          pgrep -x spectre-orga
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac
+          retention-days: 14
+          path: |
+            applis/bureau/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            capture-mac.png
+  linux:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: node --test panneau/test.js
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xvfb imagemagick
+      - run: node applis/construire.js serveur
+      - run: npx --yes @tauri-apps/cli@2 build
+        working-directory: applis/bureau
+      - name: Installer et ouvrir l'appli
+        env: { WEBKIT_DISABLE_DMABUF_RENDERER: "1" }
+        run: |
+          sudo apt-get install -y ./applis/bureau/target/release/bundle/deb/*.deb
+          mkdir -p ~/.config/fr.spectreorga.app
+          echo '{"pc":"localhost:8642"}' > ~/.config/fr.spectreorga.app/reglages.json
+          xvfb-run -s "-screen 0 1600x900x24" bash -c '
+            spectre-orga & sleep 25
+            import -window root capture-linux.png || true
+            curl -sI http://127.0.0.1:8642/a | grep -i x-spectre-orga
+            pgrep -x spectre-orga'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux
+          retention-days: 14
+          path: |
+            applis/bureau/target/release/bundle/appimage/*.AppImage
+            applis/bureau/target/release/bundle/deb/*.deb
+            capture-linux.png

@@ -1,0 +1,47 @@
+'use strict';
+// Fabrique les applis à partir du dossier panneau :
+//   node construire.js windows   compile l'appli, la pose à la racine du projet et fait l'installateur
+//   node construire.js serveur   rassemble le serveur et Node dans sortie/serveur (utilisé pour Linux)
+//   node android/construire.js   appli Android
+const fs = require('node:fs'), path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const ICI = __dirname, RACINE = path.join(ICI, '..'), SORTIE = path.join(ICI, 'sortie');
+const VERSION = JSON.parse(fs.readFileSync(path.join(ICI, 'bureau/tauri.conf.json'), 'utf8')).version;
+
+// Uniquement les fichiers du programme : jamais la phrase secrète, les appareils ni l'historique du joueur.
+function copierServeur(vers) {
+  fs.rmSync(vers, { recursive: true, force: true });
+  const panneau = path.join(RACINE, 'panneau');
+  for (const f of ['serveur.js', 'simulateur.js', 'lib', 'public']) fs.cpSync(path.join(panneau, f), path.join(vers, 'panneau', f), { recursive: true });
+  const intrus = fs.readdirSync(vers, { recursive: true }).filter((f) => /local\.json|\.log$|\.keystore|mot-de-passe|\.fenetre/.test(f));
+  if (intrus.length) throw new Error(`Fichier personnel dans le paquet : ${intrus}`);
+  for (const f of ['LICENCE-SDK-STAR-CITIZEN.txt', 'README.md']) fs.copyFileSync(path.join(RACINE, f), path.join(vers, f));
+  const node = path.join(vers, process.platform === 'win32' ? 'node.exe' : 'node');
+  fs.copyFileSync(process.execPath, node);
+  if (process.platform !== 'win32') fs.chmodSync(node, 0o755);
+  const licence = [path.join(path.dirname(process.execPath), 'LICENSE'), path.join(path.dirname(process.execPath), '..', 'LICENSE')].find((f) => fs.existsSync(f));
+  fs.writeFileSync(path.join(vers, 'LICENCE-NODE.txt'), licence ? fs.readFileSync(licence) : `Node.js ${process.version}, licence MIT : https://github.com/nodejs/node/blob/main/LICENSE\n`);
+}
+
+function windows() {
+  const cible = process.env.CARGO_TARGET_DIR || path.join(ICI, 'bureau/target');
+  execFileSync('cargo', ['build', '--release', ...(process.argv.includes('--hors-ligne') ? ['--offline'] : [])], { cwd: path.join(ICI, 'bureau'), stdio: 'inherit' });
+  const exe = path.join(cible, 'release/spectre-orga.exe'), contenu = path.join(SORTIE, 'windows');
+  copierServeur(contenu);
+  fs.copyFileSync(exe, path.join(contenu, 'Spectre ORGA.exe'));
+  try { fs.copyFileSync(exe, path.join(RACINE, 'Spectre ORGA.exe')); } catch (e) { throw new Error(e.code === 'EBUSY' ? 'Fermez Spectre ORGA avant de la refabriquer.' : e.message); }
+  const nsis = [path.join(process.env.LOCALAPPDATA, 'tauri/NSIS/makensis.exe'), path.join(process.env['ProgramFiles(x86)'], 'NSIS/makensis.exe')].find((f) => fs.existsSync(f));
+  if (!nsis) throw new Error('NSIS introuvable : pas d\'installateur');
+  const installateur = path.join(SORTIE, `Spectre ORGA ${VERSION} - Windows.exe`);
+  execFileSync(nsis, ['/V2', '/INPUTCHARSET', 'UTF8', `/DVERSION=${VERSION}`, `/DSORTIE=${installateur}`, `/DCONTENU=${contenu}`, `/DICONE=${path.join(ICI, 'bureau/icons/icon.ico')}`, path.join(ICI, 'bureau/installateur.nsi')], { stdio: 'inherit' });
+  fs.rmSync(contenu, { recursive: true });
+  const apk = path.join(RACINE, 'panneau/public/spectre-orga.apk');
+  if (fs.existsSync(apk)) fs.copyFileSync(apk, path.join(SORTIE, `Spectre ORGA ${VERSION} - Android.apk`));
+  for (const f of fs.readdirSync(SORTIE)) console.log(`${(fs.statSync(path.join(SORTIE, f)).size / 1048576).toFixed(1)} Mo  ${f}`);
+}
+
+fs.mkdirSync(SORTIE, { recursive: true });
+if (process.argv[2] === 'windows') windows();
+else if (process.argv[2] === 'serveur') copierServeur(path.join(SORTIE, 'serveur'));
+else { console.error('Usage : node construire.js windows | serveur'); process.exitCode = 1; }

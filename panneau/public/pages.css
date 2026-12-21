@@ -1,0 +1,47 @@
+/* Pages « Mes appareils » (sur le PC) et « Associer » (sur l'appareil) */
+:root {
+  color-scheme: dark;
+  --fond: #0f1211; --bloc: #171a19; --creux: #2a2f2d; --encre: #efeadb; --discret: #a3aba5; --ambre: #ffb52e; --vert: #86d993;
+  --police: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100dvh; background: linear-gradient(120deg, #0d1114, #26343a) fixed; color: var(--encre); font: 400 1.125rem/1.45 var(--police);
+  padding: calc(1.25rem + env(safe-area-inset-top)) calc(1.25rem + env(safe-area-inset-right)) calc(1.25rem + env(safe-area-inset-bottom)) calc(1.25rem + env(safe-area-inset-left)); }
+main { max-width: 62rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.1; font-weight: 600; text-wrap: balance; }
+h2 { font-size: 1.25rem; font-weight: 600; }
+p { max-width: 62ch; text-wrap: pretty; }
+.discret { color: var(--discret); font-size: 1rem; }
+ol { padding-left: 1.4rem; display: grid; gap: .5rem; } ol ::marker { font-weight: 600; }
+ul { padding: 0; list-style: none; }
+button, .bouton { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.25rem; font: inherit; color: inherit; background: var(--creux); border: 0; border-radius: 6px; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+:is(button, .bouton):hover { background: #3a413e; }
+.principal { background: var(--encre); color: #14110a; font-weight: 600; } .principal:hover { background: #fff; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 3px; }
+a { color: inherit; }
+.boutons { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.carte { background: rgb(23 26 25 / .92); border-radius: 10px; padding: clamp(1.25rem, 3vw, 2rem); display: grid; gap: 1rem; align-content: start; }
+.erreur { color: var(--ambre); } .erreur:empty { display: none; }
+
+.ajout { grid-template-columns: auto 1fr; gap: 1.5rem 2.5rem; align-items: center; }
+.qr { width: min(17rem, 70vw); aspect-ratio: 1; background: #fff; border-radius: 8px; }
+.qr path { fill: #000; }
+.code { font-size: 3.25rem; line-height: 1; font-weight: 600; letter-spacing: .06em; font-variant-numeric: tabular-nums; user-select: all; }
+.pas { display: grid; gap: 1.25rem; }
+.adresse { user-select: all; font-weight: 600; }
+.appareils li { display: flex; align-items: center; gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--creux); }
+.appareils li:first-child { border: 0; }
+.appareils li > div { flex: 1; } .appareils small { color: var(--discret); font-size: .9375rem; }
+.appareils .ouvert::before { content: ''; display: inline-block; width: .55rem; height: .55rem; margin-right: .5rem; border-radius: 50%; background: var(--vert); }
+
+#code { width: 100%; max-width: 17rem; min-height: 4rem; padding: 0 1rem; font: 600 2.25rem var(--police); letter-spacing: .3em; font-variant-numeric: tabular-nums; color: inherit; background: var(--fond); border: 2px solid var(--creux); border-radius: 6px; }
+#code:focus { border-color: var(--encre); outline: 0; }
+.accueil { max-width: 34rem; padding-top: 4vh; }
+.logo { width: 8rem; height: 8rem; border-radius: 50%; filter: brightness(1.6); }
+.accueil section { display: grid; gap: 1rem; }
+.partage { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.8; }
+@media (max-width: 720px) { .ajout { grid-template-columns: 1fr; justify-items: start; } }
+.entete { display: flex; align-items: center; gap: 1.5rem; } .entete .logo { width: 6rem; height: 6rem; flex: none; }
+.mention { margin-top: 1rem; color: var(--discret); font-size: .875rem; }

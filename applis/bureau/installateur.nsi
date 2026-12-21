@@ -1,0 +1,67 @@
+; Installateur Windows, sans droits administrateur. Appelé par construire.js.
+Unicode true
+!include "MUI2.nsh"
+!define NOM "Spectre ORGA"
+!define CLE "Software\Microsoft\Windows\CurrentVersion\Uninstall\SpectreORGA"
+Name "${NOM}"
+OutFile "${SORTIE}"
+InstallDir "$LOCALAPPDATA\Programs\Spectre ORGA"
+InstallDirRegKey HKCU "${CLE}" "InstallLocation"
+RequestExecutionLevel user
+SetCompressor /SOLID lzma
+VIProductVersion "${VERSION}.0"
+VIAddVersionKey "ProductName" "${NOM}"
+VIAddVersionKey "FileDescription" "Installation de ${NOM}"
+VIAddVersionKey "FileVersion" "${VERSION}"
+VIAddVersionKey "LegalCopyright" "Projet de joueurs, non officiel"
+!define MUI_ICON "${ICONE}"
+!define MUI_UNICON "${ICONE}"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\Spectre ORGA.exe"
+!define MUI_FINISHPAGE_RUN_TEXT "Ouvrir ${NOM}"
+!insertmacro MUI_PAGE_DIRECTORY
+!insertmacro MUI_PAGE_INSTFILES
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "French"
+
+; Ferme seulement les programmes lancés depuis ce dossier : l'appli et son serveur.
+!macro Fermer
+  System::Call 'kernel32::SetEnvironmentVariable(t "SPECTRE_DOSSIER", t "$INSTDIR")'
+  nsExec::Exec `powershell -NoProfile -Command "Get-Process node, 'Spectre ORGA' -ErrorAction SilentlyContinue | Where-Object { $$_.Path -and $$_.Path.StartsWith($$env:SPECTRE_DOSSIER + '\', 'OrdinalIgnoreCase') } | Stop-Process -Force"`
+  Pop $0
+  Sleep 500
+!macroend
+
+Section
+  !insertmacro Fermer
+  SetOutPath "$INSTDIR"
+  File /r "${CONTENU}\*.*"
+  WriteUninstaller "$INSTDIR\Désinstaller.exe"
+  CreateShortcut "$SMPROGRAMS\${NOM}.lnk" "$INSTDIR\Spectre ORGA.exe"
+  CreateShortcut "$DESKTOP\${NOM}.lnk" "$INSTDIR\Spectre ORGA.exe"
+  WriteRegStr HKCU "${CLE}" "DisplayName" "${NOM}"
+  WriteRegStr HKCU "${CLE}" "DisplayVersion" "${VERSION}"
+  WriteRegStr HKCU "${CLE}" "Publisher" "Spectre ORGA"
+  WriteRegStr HKCU "${CLE}" "DisplayIcon" "$INSTDIR\Spectre ORGA.exe"
+  WriteRegStr HKCU "${CLE}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${CLE}" "UninstallString" '"$INSTDIR\Désinstaller.exe"'
+  WriteRegDWORD HKCU "${CLE}" "NoModify" 1
+  WriteRegDWORD HKCU "${CLE}" "NoRepair" 1
+SectionEnd
+
+Section "Uninstall"
+  !insertmacro Fermer
+  ; Les réglages et l'historique du joueur sont ailleurs : ils sont conservés.
+  RMDir /r "$INSTDIR\panneau"
+  Delete "$INSTDIR\node.exe"
+  Delete "$INSTDIR\LICENCE-NODE.txt"
+  Delete "$INSTDIR\LICENCE-SDK-STAR-CITIZEN.txt"
+  Delete "$INSTDIR\README.md"
+  Delete "$INSTDIR\Spectre ORGA.exe"
+  Delete "$INSTDIR\Désinstaller.exe"
+  RMDir "$INSTDIR"
+  Delete "$SMPROGRAMS\${NOM}.lnk"
+  Delete "$DESKTOP\${NOM}.lnk"
+  DeleteRegKey HKCU "${CLE}"
+SectionEnd

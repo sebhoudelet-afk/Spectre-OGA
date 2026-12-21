@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171a19">
+<title>Spectre ORGA</title>
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="manifest" href="spectre.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spectre ORGA">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="bandeau">
+  <div class="identite">
+    <h1 id="vaisseau">Spectre ORGA</h1>
+    <p id="lieu"></p>
+  </div>
+  <dl class="resume">
+    <div><dt>Solde</dt><dd id="solde">—</dd></div>
+    <div id="bloc-crime" hidden><dt>CrimeStat</dt><dd id="crime">0</dd></div>
+  </dl>
+  <a class="liaison" href="bord.html" target="bord">Tableau de bord</a>
+  <a class="liaison" href="infos.html" target="infos">Infos en jeu</a>
+  <a id="appareils" class="liaison" href="appareils.html" hidden>Mes appareils</a>
+  <button type="button" id="liaison" class="liaison" data-etat="hors-ligne"><span class="voyant" aria-hidden="true"></span><span id="liaison-texte">Connexion</span></button>
+</header>
+<nav class="barre-bas" aria-label="Pages"><a href="bord.html#vue-direct">En direct</a><a href="bord.html#vue-instruments">Instruments</a><a href="bord.html#vue-carriere">Carrière</a><a href="./" aria-current="page">Commandes</a></nav>
+
+<p id="message" class="message" role="status" hidden></p>
+
+<main>
+  <section class="instruments" aria-label="Instruments">
+    <div class="vitesse">
+      <output id="vitesse">—</output><span class="unite" id="vitesse-unite">km/h</span>
+      <span id="mode" class="mode"></span>
+    </div>
+    <dl class="cadrans">
+      <div><dt>Sol</dt><dd id="sol">—</dd></div>
+      <div><dt>Altitude</dt><dd id="altitude">—</dd></div>
+      <div><dt>Vario</dt><dd id="vario">—</dd></div>
+      <div><dt>Cap</dt><dd id="cap">—</dd></div>
+      <div><dt>G</dt><dd id="g">—</dd></div>
+    </dl>
+    <ul id="alarmes" class="alarmes" aria-label="Voyants"></ul>
+    <div class="reserves">
+      <div id="jauges-vaisseau" class="jauges"></div>
+      <div id="boucliers" class="boucliers" role="img" aria-label="Boucliers" hidden></div>
+    </div>
+    <div id="quantum" class="quantum" hidden>
+      <p><strong id="q-etat"></strong> <span id="q-cible"></span></p>
+      <p id="q-detail"></p>
+      <progress id="q-barre" max="1" value="0" aria-label="Progression quantum"></progress>
+    </div>
+    <div id="jauges-pilote" class="jauges"></div>
+    <div id="contrat" class="contrat" hidden>
+      <p id="c-titre"></p>
+      <p id="c-objectif"></p>
+    </div>
+    <ul id="armes" class="armes" aria-label="Armes" hidden></ul>
+  </section>
+
+  <section class="commandes" aria-label="Commandes">
+    <div id="onglets" class="onglets" role="tablist" aria-label="Pages de commandes"></div>
+    <div id="pages"></div>
+  </section>
+</main>
+
+<dialog id="reglages">
+  <form method="dialog">
+    <h2>Relier le jeu</h2>
+    <ol>
+      <li>Dans Star Citizen : <b>Options</b>, onglet <b>Comms, FOIP, VR &amp; Head Tracking</b>, tout en bas.</li>
+      <li>Mettre <b>Game Telemetry</b> et <b>Game Telemetry Actions</b> sur Oui.</li>
+      <li>Cliquer sur <b>Game Telemetry Passphrase</b> pour la copier, puis la coller ici.</li>
+    </ol>
+    <label for="phrase">Phrase secrète</label>
+    <input id="phrase" type="password" autocomplete="off" spellcheck="false" maxlength="128">
+    <p id="phrase-erreur" class="erreur" role="alert"></p>
+    <p class="note">Elle est enregistrée sur ce PC, dans <code>config.local.json</code>, et n'est envoyée qu'au jeu.</p>
+    <div class="actions-dialogue">
+      <button type="submit" value="fermer" formnovalidate>Fermer</button>
+      <button type="button" id="phrase-ok" class="principal">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+</body>
+</html>

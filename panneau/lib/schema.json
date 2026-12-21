@@ -1,0 +1,306 @@
+{
+ "_source": "Généré depuis les schémas officiels cig-oss/starcitizen-sdk (sc.game.telemetry.v1, SDK 5.0.4)",
+ "service": "sc.game.telemetry.v1.GameTelemetryService",
+ "rpcs": {"TelemetryStream":{"request":"TelemetryStreamRequest","response":"TelemetryStreamResponse","stream":true},"TriggerGameAction":{"request":"TriggerGameActionRequest","response":"TriggerGameActionResponse","stream":false},"ListTriggerableActions":{"request":"ListTriggerableActionsRequest","response":"ListTriggerableActionsResponse","stream":false}},
+ "enums": {"TriggerGameActionStatus":{"0":"UNSPECIFIED","1":"OK","2":"UNKNOWN_ACTION","3":"MAP_INACTIVE","4":"RATE_LIMITED","5":"FAILED","6":"HOLD_NOT_ALLOWED","7":"FILTERED"},"VehicleComponentDeploymentState":{"0":"UNSPECIFIED","1":"RETRACTED","2":"DEPLOYING","3":"DEPLOYED","4":"RETRACTING"},"DoorOpenState":{"0":"UNSPECIFIED","1":"OPENED","2":"CLOSED"},"DoorLockState":{"0":"UNSPECIFIED","1":"UNLOCKED","2":"LOCKED"},"VehicleType":{"0":"UNSPECIFIED","1":"SPACESHIP","2":"GROUND","3":"GRAVLEV","4":"BOAT"},"VehicleMasterMode":{"0":"UNSPECIFIED","1":"NAVIGATION","2":"SCM","3":"STEALTH"},"AnnunciatorState":{"0":"UNSPECIFIED","1":"NOMINAL","2":"OFF","3":"MINOR_FLASHING","4":"MINOR_ON","5":"MAJOR_FLASHING","6":"MAJOR_ON"},"CountermeasureType":{"0":"UNSPECIFIED","1":"DECOY","2":"NOISE"},"GameEventType":{"0":"UNSPECIFIED","1":"ACTOR_SPAWN","2":"ACTOR_DEAD","3":"ACTOR_ENTER_SEAT","4":"ACTOR_LEAVE_SEAT","5":"ACTOR_RESPAWN","6":"ACTOR_DOWNED"},"ActorLocomotionState":{"0":"UNSPECIFIED","1":"ON_FOOT","2":"EVA","3":"SEATED"},"ActorCrewRole":{"0":"UNSPECIFIED","1":"PILOT","2":"GUNNER","3":"CREW"},"ActorOperatorMode":{"0":"UNSPECIFIED","1":"INACTIVE","2":"FLIGHT","3":"COMBAT","4":"TURRET","5":"MISSILE","6":"SCANNING","7":"MINING","8":"QUANTUM_NAVIGATION","9":"REFUEL","11":"SALVAGE"},"QuantumTravelState":{"0":"UNSPECIFIED","1":"OFF","2":"IDLE","3":"ALIGNING","4":"TRAVELING","5":"COOLDOWN"},"GameState":{"0":"UNSPECIFIED","1":"FRONT_END","2":"LOADING","3":"IN_GAME"}},
+ "messages": {
+  "TelemetryStreamRequest": [
+
+  ],
+  "TelemetryStreamResponse": [
+   {"num":1,"name":"header","type":"FrameHeader","kind":"message"},
+   {"num":3,"name":"vehicle","type":"VehicleFrame","kind":"message"},
+   {"num":4,"name":"weapons","type":"WeaponsFrame","kind":"message"},
+   {"num":5,"name":"events","type":"EventsFrame","kind":"message"},
+   {"num":6,"name":"actor","type":"ActorFrame","kind":"message"},
+   {"num":7,"name":"force_feedback","type":"ForceFeedbackFrame","kind":"message"},
+   {"num":8,"name":"turret","type":"TurretFrame","kind":"message"},
+   {"num":9,"name":"game","type":"GameFrame","kind":"message"}
+  ],
+  "TriggerGameActionRequest": [
+   {"num":1,"name":"action_name","type":"string","kind":"scalar"},
+   {"num":2,"name":"hold_ms","type":"uint32","optional":true,"kind":"scalar"}
+  ],
+  "TriggerGameActionResponse": [
+   {"num":1,"name":"status","type":"TriggerGameActionStatus","kind":"enum"},
+   {"num":2,"name":"message","type":"string","kind":"scalar"}
+  ],
+  "ListTriggerableActionsRequest": [
+
+  ],
+  "TriggerableAction": [
+   {"num":1,"name":"action_name","type":"string","kind":"scalar"},
+   {"num":2,"name":"category","type":"string","kind":"scalar"},
+   {"num":3,"name":"holdable","type":"bool","kind":"scalar"}
+  ],
+  "ListTriggerableActionsResponse": [
+   {"num":1,"name":"actions","type":"TriggerableAction","repeated":true,"kind":"message"}
+  ],
+  "Availability": [
+   {"num":1,"name":"enabled","type":"bool","kind":"scalar"},
+   {"num":2,"name":"active","type":"bool","kind":"scalar"}
+  ],
+  "Gauge": [
+   {"num":1,"name":"current","type":"float","kind":"scalar"},
+   {"num":2,"name":"max","type":"float","kind":"scalar"}
+  ],
+  "VehicleDoorState": [
+   {"num":1,"name":"open_state","type":"DoorOpenState","kind":"enum"},
+   {"num":2,"name":"lock_state","type":"DoorLockState","kind":"enum"}
+  ],
+  "VehicleFlightSettings": [
+   {"num":1,"name":"ifcs_coupled","type":"Availability","kind":"message"},
+   {"num":2,"name":"ifcs_esp","type":"Availability","kind":"message"},
+   {"num":3,"name":"ifcs_gravity_compensation","type":"Availability","kind":"message"},
+   {"num":4,"name":"ifcs_g_safe","type":"Availability","kind":"message"},
+   {"num":5,"name":"ifcs_cruise_mode","type":"Availability","kind":"message"},
+   {"num":6,"name":"ifcs_spacebreak_enables_boost","type":"bool","kind":"scalar"},
+   {"num":7,"name":"ifcs_speed_limiter","type":"Availability","kind":"message"},
+   {"num":8,"name":"ifcs_proximity_assist","type":"Availability","kind":"message"},
+   {"num":9,"name":"ifcs_proximity_assist_landing","type":"Availability","kind":"message"},
+   {"num":10,"name":"ifcs_stability","type":"Availability","kind":"message"},
+   {"num":11,"name":"ifcs_core","type":"Availability","kind":"message"},
+   {"num":12,"name":"advanced_hud_enabled_scm","type":"bool","kind":"scalar"},
+   {"num":13,"name":"advanced_hud_enabled_nav","type":"bool","kind":"scalar"},
+   {"num":14,"name":"advanced_hud_labels","type":"bool","kind":"scalar"},
+   {"num":15,"name":"course_prediction","type":"bool","kind":"scalar"},
+   {"num":16,"name":"ifcs_wind_compensation","type":"Availability","kind":"message"},
+   {"num":17,"name":"ifcs_g_safe_disabled_by_boost","type":"bool","kind":"scalar"},
+   {"num":18,"name":"ifcs_command_behaviour","type":"Availability","kind":"message"},
+   {"num":19,"name":"flight_light_amplification","type":"bool","kind":"scalar"}
+  ],
+  "VehicleFlightState": [
+   {"num":1,"name":"is_landed","type":"bool","kind":"scalar"},
+   {"num":2,"name":"gear","type":"VehicleComponentDeploymentState","optional":true,"kind":"enum"},
+   {"num":3,"name":"vtol","type":"VehicleComponentDeploymentState","optional":true,"kind":"enum"},
+   {"num":4,"name":"transformation","type":"VehicleComponentDeploymentState","optional":true,"kind":"enum"}
+  ],
+  "VehicleFlight": [
+   {"num":1,"name":"state","type":"VehicleFlightState","kind":"message"},
+   {"num":2,"name":"settings","type":"VehicleFlightSettings","kind":"message"},
+   {"num":3,"name":"instruments","type":"VehicleFlightInstruments","kind":"message"}
+  ],
+  "VehicleFlightInstruments": [
+   {"num":1,"name":"speed","type":"float","kind":"scalar"},
+   {"num":2,"name":"hydrogen_fuel","type":"float","kind":"scalar"},
+   {"num":3,"name":"quantum_fuel","type":"float","optional":true,"kind":"scalar"},
+   {"num":4,"name":"g_meter","type":"Gauge","optional":true,"kind":"message"},
+   {"num":5,"name":"boost","type":"VehicleThrusterBoost","kind":"message"},
+   {"num":6,"name":"altitude","type":"float","optional":true,"kind":"scalar"},
+   {"num":7,"name":"radar_altitude","type":"float","kind":"scalar"},
+   {"num":8,"name":"vertical_speed_indicator","type":"float","kind":"scalar"},
+   {"num":9,"name":"atmospheric_density","type":"float","kind":"scalar"},
+   {"num":10,"name":"heading","type":"float","kind":"scalar"}
+  ],
+  "VehicleThrusterBoost": [
+   {"num":1,"name":"engaged","type":"bool","kind":"scalar"},
+   {"num":2,"name":"output","type":"float","kind":"scalar"},
+   {"num":3,"name":"reserves","type":"float","kind":"scalar"},
+   {"num":4,"name":"critical","type":"bool","kind":"scalar"}
+  ],
+  "VehiclePowerState": [
+   {"num":1,"name":"powerplants","type":"bool","kind":"scalar"},
+   {"num":2,"name":"engines","type":"bool","kind":"scalar"},
+   {"num":3,"name":"weapons","type":"bool","kind":"scalar"},
+   {"num":4,"name":"coolers","type":"bool","kind":"scalar"},
+   {"num":5,"name":"life_support","type":"bool","kind":"scalar"},
+   {"num":6,"name":"gravity_generators","type":"bool","kind":"scalar"},
+   {"num":7,"name":"sensors","type":"bool","kind":"scalar"},
+   {"num":8,"name":"shield_generators","type":"bool","kind":"scalar"},
+   {"num":9,"name":"shield_emitters","type":"bool","kind":"scalar"}
+  ],
+  "VehicleAnnunciator": [
+   {"num":1,"name":"pwr","type":"AnnunciatorState","kind":"enum"},
+   {"num":2,"name":"wpn","type":"AnnunciatorState","kind":"enum"},
+   {"num":3,"name":"thr","type":"AnnunciatorState","kind":"enum"},
+   {"num":4,"name":"shld","type":"AnnunciatorState","kind":"enum"},
+   {"num":5,"name":"cool","type":"AnnunciatorState","kind":"enum"},
+   {"num":6,"name":"qdrv","type":"AnnunciatorState","kind":"enum"},
+   {"num":7,"name":"radr","type":"AnnunciatorState","kind":"enum"},
+   {"num":8,"name":"prox","type":"AnnunciatorState","kind":"enum"},
+   {"num":9,"name":"hit","type":"AnnunciatorState","kind":"enum"},
+   {"num":10,"name":"misl","type":"AnnunciatorState","kind":"enum"}
+  ],
+  "VehicleShields": [
+   {"num":1,"name":"level","type":"float","kind":"scalar"},
+   {"num":2,"name":"faces","type":"float","repeated":true,"kind":"scalar"}
+  ],
+  "VehicleMasterModeState": [
+   {"num":1,"name":"mode","type":"VehicleMasterMode","kind":"enum"},
+   {"num":2,"name":"spooled","type":"bool","kind":"scalar"}
+  ],
+  "VehicleState": [
+   {"num":1,"name":"name","type":"string","kind":"scalar"},
+   {"num":2,"name":"class_name","type":"string","kind":"scalar"},
+   {"num":3,"name":"manufacturer","type":"string","kind":"scalar"},
+   {"num":4,"name":"type","type":"VehicleType","kind":"enum"},
+   {"num":5,"name":"lights_enabled","type":"bool","kind":"scalar"},
+   {"num":6,"name":"doors","type":"VehicleDoorState","optional":true,"kind":"message"},
+   {"num":7,"name":"annunciators","type":"VehicleAnnunciator","optional":true,"kind":"message"},
+   {"num":8,"name":"flight","type":"VehicleFlight","optional":true,"kind":"message"},
+   {"num":9,"name":"power","type":"VehiclePowerState","optional":true,"kind":"message"},
+   {"num":10,"name":"shields","type":"VehicleShields","optional":true,"kind":"message"},
+   {"num":11,"name":"health","type":"float","optional":true,"kind":"scalar"},
+   {"num":12,"name":"master_mode","type":"VehicleMasterModeState","optional":true,"kind":"message"},
+   {"num":13,"name":"quantum_travel","type":"VehicleQuantumTravel","optional":true,"kind":"message"}
+  ],
+  "VehicleFrame": [
+   {"num":2,"name":"state","type":"VehicleState","kind":"message"}
+  ],
+  "WeaponsSettings": [
+   {"num":1,"name":"fallback_convergence_distance","type":"bool","kind":"scalar"},
+   {"num":2,"name":"magnified_ui","type":"bool","kind":"scalar"},
+   {"num":3,"name":"precision_lines","type":"bool","kind":"scalar"},
+   {"num":4,"name":"staggered_fire","type":"bool","kind":"scalar"},
+   {"num":5,"name":"use_lag_pips","type":"bool","kind":"scalar"},
+   {"num":6,"name":"use_single_pips","type":"bool","kind":"scalar"},
+   {"num":7,"name":"use_fading_pips","type":"bool","kind":"scalar"},
+   {"num":8,"name":"gimbals_locked","type":"bool","kind":"scalar"}
+  ],
+  "WeaponState": [
+   {"num":1,"name":"name","type":"string","kind":"scalar"},
+   {"num":2,"name":"is_powered","type":"bool","kind":"scalar"},
+   {"num":3,"name":"ready_to_fire","type":"bool","kind":"scalar"},
+   {"num":4,"name":"contained_in_preset","type":"bool","kind":"scalar"}
+  ],
+  "Countermeasures": [
+   {"num":1,"name":"type","type":"CountermeasureType","kind":"enum"},
+   {"num":2,"name":"amount","type":"uint32","kind":"scalar"}
+  ],
+  "WeaponsFrame": [
+   {"num":1,"name":"settings","type":"WeaponsSettings","kind":"message"},
+   {"num":2,"name":"preset_index","type":"uint32","kind":"scalar"},
+   {"num":3,"name":"preset_name","type":"string","kind":"scalar"},
+   {"num":4,"name":"weapons","type":"WeaponState","repeated":true,"kind":"message"},
+   {"num":5,"name":"countermeasures","type":"Countermeasures","repeated":true,"kind":"message"}
+  ],
+  "GameEvent": [
+   {"num":1,"name":"type","type":"GameEventType","kind":"enum"}
+  ],
+  "EventsFrame": [
+   {"num":1,"name":"events","type":"GameEvent","repeated":true,"kind":"message"}
+  ],
+  "AxisFeedback": [
+   {"num":1,"name":"resistance","type":"float","kind":"scalar"},
+   {"num":2,"name":"damping","type":"float","kind":"scalar"}
+  ],
+  "FeedbackAxes": [
+   {"num":1,"name":"x","type":"AxisFeedback","kind":"message"},
+   {"num":2,"name":"y","type":"AxisFeedback","kind":"message"},
+   {"num":3,"name":"z","type":"AxisFeedback","kind":"message"}
+  ],
+  "ForceFeedbackFrame": [
+   {"num":2,"name":"angular","type":"FeedbackAxes","kind":"message"},
+   {"num":3,"name":"linear","type":"FeedbackAxes","kind":"message"},
+   {"num":4,"name":"gunfire","type":"float","kind":"scalar"},
+   {"num":5,"name":"stick_shaker","type":"float","kind":"scalar"}
+  ],
+  "LocationName": [
+   {"num":1,"name":"id","type":"string","kind":"scalar"},
+   {"num":2,"name":"display_name","type":"string","kind":"scalar"}
+  ],
+  "ActorLocation": [
+   {"num":1,"name":"hierarchy","type":"LocationName","repeated":true,"kind":"message"},
+   {"num":2,"name":"jurisdiction","type":"LocationName","optional":true,"kind":"message"},
+   {"num":3,"name":"armistice_zone","type":"bool","kind":"scalar"}
+  ],
+  "VehicleQuantumTravel": [
+   {"num":1,"name":"state","type":"QuantumTravelState","kind":"enum"},
+   {"num":2,"name":"spool_ratio","type":"float","kind":"scalar"},
+   {"num":3,"name":"calibration_ratio","type":"float","kind":"scalar"},
+   {"num":4,"name":"destination","type":"LocationName","optional":true,"kind":"message"},
+   {"num":5,"name":"eta_seconds","type":"float","optional":true,"kind":"scalar"},
+   {"num":6,"name":"remaining_distance_m","type":"double","optional":true,"kind":"scalar"}
+  ],
+  "ActorVitals": [
+   {"num":1,"name":"health","type":"Gauge","kind":"message"},
+   {"num":2,"name":"oxygen","type":"Gauge","kind":"message"},
+   {"num":3,"name":"hunger","type":"Gauge","kind":"message"},
+   {"num":4,"name":"thirst","type":"Gauge","kind":"message"},
+   {"num":5,"name":"body_temperature","type":"Gauge","kind":"message"},
+   {"num":7,"name":"heart_rate","type":"float","kind":"scalar"},
+   {"num":8,"name":"gravity","type":"float","kind":"scalar"},
+   {"num":9,"name":"pressure","type":"float","kind":"scalar"},
+   {"num":10,"name":"intoxication_level","type":"int32","kind":"scalar"}
+  ],
+  "ActorEnvironment": [
+   {"num":1,"name":"external_temperature","type":"float","kind":"scalar"},
+   {"num":2,"name":"ambient_radiation_rate","type":"float","kind":"scalar"},
+   {"num":3,"name":"breathable_atmosphere","type":"bool","kind":"scalar"}
+  ],
+  "ContractObjective": [
+   {"num":1,"name":"text","type":"string","kind":"scalar"}
+  ],
+  "ContractDetails": [
+   {"num":1,"name":"contract_id","type":"string","kind":"scalar"},
+   {"num":2,"name":"title","type":"string","kind":"scalar"},
+   {"num":3,"name":"giver_name","type":"string","kind":"scalar"},
+   {"num":4,"name":"current_objective","type":"ContractObjective","optional":true,"kind":"message"},
+   {"num":5,"name":"objectives_completed","type":"uint32","kind":"scalar"},
+   {"num":6,"name":"objectives_total","type":"uint32","kind":"scalar"},
+   {"num":7,"name":"ends_at_unix_ms","type":"int64","optional":true,"kind":"scalar"}
+  ],
+  "ActorContract": [
+   {"num":1,"name":"revision","type":"uint32","kind":"scalar"},
+   {"num":2,"name":"details","type":"ContractDetails","optional":true,"kind":"message"}
+  ],
+  "ActorState": [
+   {"num":1,"name":"locomotion","type":"ActorLocomotionState","kind":"enum"},
+   {"num":2,"name":"crew_role","type":"ActorCrewRole","kind":"enum"},
+   {"num":3,"name":"seat_name","type":"string","kind":"scalar"},
+   {"num":4,"name":"uec_balance","type":"int64","kind":"scalar"},
+   {"num":5,"name":"operator_mode","type":"ActorOperatorMode","optional":true,"kind":"enum"},
+   {"num":6,"name":"location","type":"ActorLocation","optional":true,"kind":"message"},
+   {"num":7,"name":"tracked_contract","type":"ActorContract","optional":true,"kind":"message"},
+   {"num":8,"name":"crime_stat","type":"uint32","kind":"scalar"},
+   {"num":9,"name":"player_name","type":"string","kind":"scalar"}
+  ],
+  "ActorFrame": [
+   {"num":1,"name":"vitals","type":"ActorVitals","kind":"message"},
+   {"num":2,"name":"state","type":"ActorState","kind":"message"},
+   {"num":3,"name":"environment","type":"ActorEnvironment","kind":"message"}
+  ],
+  "TurretFrame": [
+   {"num":1,"name":"light_amplification","type":"bool","kind":"scalar"}
+  ],
+  "FrameHeader": [
+   {"num":1,"name":"sequence","type":"uint64","kind":"scalar"},
+   {"num":2,"name":"game_time_unix_ms","type":"int64","kind":"scalar"}
+  ],
+  "VideoMemory": [
+   {"num":1,"name":"used_mb","type":"uint32","kind":"scalar"},
+   {"num":2,"name":"budget_mb","type":"uint32","kind":"scalar"}
+  ],
+  "NetworkStats": [
+   {"num":1,"name":"ping_ms","type":"float","kind":"scalar"},
+   {"num":2,"name":"packet_loss_percent","type":"float","kind":"scalar"},
+   {"num":3,"name":"bits_per_second_in","type":"uint32","kind":"scalar"},
+   {"num":4,"name":"bits_per_second_out","type":"uint32","kind":"scalar"}
+  ],
+  "ServerPerformance": [
+   {"num":1,"name":"fps","type":"float","kind":"scalar"},
+   {"num":2,"name":"min_frame_time_ms","type":"float","kind":"scalar"},
+   {"num":3,"name":"max_frame_time_ms","type":"float","kind":"scalar"},
+   {"num":4,"name":"hitch_count","type":"uint32","kind":"scalar"}
+  ],
+  "GameDebugInfo": [
+   {"num":1,"name":"fps","type":"float","kind":"scalar"},
+   {"num":2,"name":"frame_time_ms","type":"float","kind":"scalar"},
+   {"num":3,"name":"main_thread_ms","type":"float","kind":"scalar"},
+   {"num":4,"name":"render_thread_ms","type":"float","kind":"scalar"},
+   {"num":5,"name":"gpu_ms","type":"float","optional":true,"kind":"scalar"},
+   {"num":6,"name":"vram","type":"VideoMemory","optional":true,"kind":"message"},
+   {"num":7,"name":"network","type":"NetworkStats","optional":true,"kind":"message"},
+   {"num":8,"name":"server","type":"ServerPerformance","optional":true,"kind":"message"},
+   {"num":9,"name":"universe_time_unix_ms","type":"int64","kind":"scalar"},
+   {"num":10,"name":"shard_id","type":"string","optional":true,"kind":"scalar"},
+   {"num":11,"name":"shard_name","type":"string","optional":true,"kind":"scalar"}
+  ],
+  "GameFrame": [
+   {"num":1,"name":"state","type":"GameState","kind":"enum"},
+   {"num":2,"name":"menu_open","type":"bool","kind":"scalar"},
+   {"num":3,"name":"game_mode","type":"string","kind":"scalar"},
+   {"num":5,"name":"debug","type":"GameDebugInfo","optional":true,"kind":"message"}
+  ]
+ }
+}

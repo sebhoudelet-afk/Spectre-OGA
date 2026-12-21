@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="fond" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#41545b"/><stop offset=".55" stop-color="#1d282d"/><stop offset="1" stop-color="#090d10"/></radialGradient>
+    <linearGradient id="tissu" x1="0" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#5a6a6e"/><stop offset=".5" stop-color="#333e42"/><stop offset="1" stop-color="#1c2427"/></linearGradient>
+    <linearGradient id="bronze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a8069"/><stop offset="1" stop-color="#5b4a3b"/></linearGradient>
+    <linearGradient id="ecto" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#93ae91"/><stop offset="1" stop-color="#3d5847"/></linearGradient>
+    <radialGradient id="lueur"><stop offset="0" stop-color="#ff2a33" stop-opacity=".95"/><stop offset=".4" stop-color="#e00a18" stop-opacity=".5"/><stop offset="1" stop-color="#c00010" stop-opacity="0"/></radialGradient>
+    <g id="fantome" stroke="#070d0a" stroke-width="7" stroke-linejoin="round">
+      <path d="M124 200c-22-22 12-40-4-76 34 26 4 48 22 72 12 16 4 34-14 44 8-16 6-30-4-40z" fill="url(#ecto)"/>
+      <path d="M14 344c30-18 54 2 82 18 34 20 74 18 112 0-28 42-88 50-126 26-24-15-42-34-68-44z" fill="#2f463a"/>
+      <path d="M50 224c24-20 58-8 64 24 5 26-4 42 10 64 12 18 34 28 66 30-36 26-78 16-96-12-4 12-14 12-20 2-20-12-34-38-36-66-2-18 2-34 12-42z" fill="url(#ecto)"/>
+      <path d="M54 262c4-14 20-12 22 0 1 12-6 16-12 13-6-2-11-7-10-13zM86 252c5-12 18-8 18 2 0 11-6 15-12 13s-8-9-6-15zM76 286c6-10 18-6 21 8 3 16 0 30-8 27-9-4-18-22-13-35z" fill="#08100c" stroke="none"/>
+    </g>
+  </defs>
+  <rect width="512" height="512" fill="url(#fond)"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#07090a" stroke-width="24"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="url(#bronze)" stroke-width="12"/>
+  <use xlink:href="#fantome" transform="translate(-4 8)"/>
+  <use xlink:href="#fantome" transform="translate(520 -16) scale(-1.03 1.03)"/>
+  <g stroke="#05080a" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M334 214c54 38 68 122 22 174-44 48-146 50-192 2-20-20-28-54-22-90 20 50 60 78 108 72 44-6 70-40 58-78-6-18-18-32-32-42z" fill="url(#tissu)" stroke-width="15"/>
+    <path d="M196 206c-34 18-44 62-8 84 24 14 56 18 74 34 14 12 8 28-10 30-36 4-70-16-104-54 0 0-6-4-8-6 14 62 62 96 116 88 50-8 74-52 46-88-22-28-68-26-84-46-10-14 2-26 20-28z" fill="url(#tissu)" stroke-width="13"/>
+    <path d="M256 72c32 0 50 24 60 54 8 26 28 42 26 68-1 18-14 32-34 42l-22 8h-60l-22-8c-20-10-33-24-34-42-2-26 18-42 26-68 10-30 28-54 60-54z" fill="url(#tissu)" stroke-width="15"/>
+    <path d="M256 116l30 18 16 38-14 38-24 26h-16l-24-26-14-38 16-38z" fill="#170507" stroke="#5c1a1f" stroke-width="7"/>
+  </g>
+  <circle cx="256" cy="172" r="74" fill="url(#lueur)"/>
+  <path d="M256 134c3 24 11 34 36 38-25 4-33 14-36 38-3-24-11-34-36-38 25-4 33-14 36-38z" fill="#ff3b42"/><circle cx="256" cy="172" r="9" fill="#ffe3e0"/>
+</svg>

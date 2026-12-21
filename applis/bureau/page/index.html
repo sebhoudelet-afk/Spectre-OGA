@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spectre ORGA</title>
+<link rel="stylesheet" href="accueil.css">
+<script type="module" src="accueil.js"></script>
+</head>
+<body>
+<main>
+  <img src="logo-orga.png" alt="Logo Spectre, Resource and Piracy">
+  <h1 id="titre">Ouverture…</h1>
+  <p id="souci" role="alert"></p>
+  <section id="choix" hidden>
+    <div id="ce-pc">
+      <button type="button" id="ici" class="principal">Star Citizen tourne sur ce PC</button>
+    </div>
+    <h2>Afficher un autre PC</h2>
+    <p id="etat" role="status">Recherche sur le réseau…</p>
+    <ul id="pcs"></ul>
+    <form id="formulaire">
+      <label for="adresse">Ou son adresse, affichée dans « Mes appareils » sur le PC de jeu</label>
+      <div><input id="adresse" placeholder="192.168.1.20" autocomplete="off" spellcheck="false" required><button type="submit">Se connecter</button></div>
+    </form>
+  </section>
+  <p class="mention">Projet de joueurs, non officiel et indépendant. Ni approuvé ni soutenu par RSI ou Cloud Imperium Games.</p>
+</main>
+</body>
+</html>
