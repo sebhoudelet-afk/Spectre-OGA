@@ -109,7 +109,7 @@ progress::-moz-progress-bar { background: var(--encre); border-radius: 4px; }
 .etapes i.fait { background: var(--encre); }
 #fil { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--filet) transparent; }
 #fil li { display: grid; grid-template-columns: 3.25rem 1fr auto; gap: .625rem; align-items: baseline; padding: .4375rem 0; border-top: 1px solid var(--creux); font-size: 1.0625rem; }
-#fil li:first-child { border: 0; padding-top: 0; }
+#fil li:first-child { border: 0; padding-top: 0; } #fil .vide { display: block; }
 #fil time { color: var(--discret); font-variant-numeric: tabular-nums; }
 #fil b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 #fil li[data-grave] span::before { content: '▲ '; color: var(--ambre); }

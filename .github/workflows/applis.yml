@@ -43,7 +43,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
       - run: node --test panneau/test.js
-      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xvfb imagemagick
+      - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xvfb imagemagick openbox dbus-x11
       - run: node applis/construire.js serveur
       - run: npx --yes @tauri-apps/cli@2 build
         working-directory: applis/bureau
@@ -53,11 +53,15 @@ jobs:
           sudo apt-get install -y ./applis/bureau/target/release/bundle/deb/*.deb
           mkdir -p ~/.config/fr.spectreorga.app
           echo '{"pc":"localhost:8642"}' > ~/.config/fr.spectreorga.app/reglages.json
-          xvfb-run -s "-screen 0 1600x900x24" bash -c '
-            spectre-orga & sleep 25
-            import -window root capture-linux.png || true
+          # Comme sur un vrai bureau : un bus de session et un gestionnaire de fenêtres.
+          xvfb-run -s "-screen 0 1600x900x24" dbus-run-session -- bash -ec '
+            openbox & sleep 1
+            spectre-orga & sleep 20
+            import -window root capture-linux.png
+            pgrep -x spectre-orga
             curl -sI http://127.0.0.1:8642/a | grep -i x-spectre-orga
-            pgrep -x spectre-orga'
+            pkill -x spectre-orga; pkill -x node || true'
+          test "$(stat -c %s capture-linux.png)" -gt 20000  # une image vide ne pèse que quelques centaines d'octets
       - uses: actions/upload-artifact@v4
         if: always()
         with:
