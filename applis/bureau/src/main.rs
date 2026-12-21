@@ -252,6 +252,7 @@ fn fenetre<'a>(app: &'a AppHandle, nom: &str, url: WebviewUrl) -> WebviewWindowB
     WebviewWindowBuilder::new(app, nom, url)
         .user_agent(&format!("Mozilla/5.0 ({systeme}) SpectreOrga/{} (bureau)", env!("CARGO_PKG_VERSION")))
         .background_color(tauri::window::Color(15, 18, 17, 255))
+        .theme(Some(tauri::Theme::Dark)) // barre de titre sombre, comme le reste
         .on_navigation(move |u| navigation(&a, u))
 }
 
