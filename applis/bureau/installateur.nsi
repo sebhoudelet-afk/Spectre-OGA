@@ -28,7 +28,8 @@ VIAddVersionKey "LegalCopyright" "Projet de joueurs, non officiel"
 ; Ferme seulement les programmes lancés depuis ce dossier : l'appli et son serveur.
 !macro Fermer
   System::Call 'kernel32::SetEnvironmentVariable(t "SPECTRE_DOSSIER", t "$INSTDIR")'
-  nsExec::Exec `powershell -NoProfile -Command "Get-Process node, 'Spectre ORGA' -ErrorAction SilentlyContinue | Where-Object { $$_.Path -and $$_.Path.StartsWith($$env:SPECTRE_DOSSIER + '\', 'OrdinalIgnoreCase') } | Stop-Process -Force"`
+  ; Sysnative : cet installateur est en 32 bits, et un PowerShell 32 bits ne voit pas le chemin des programmes 64 bits.
+  nsExec::Exec `"$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "Get-Process node, 'Spectre ORGA' -ErrorAction SilentlyContinue | Where-Object { $$_.Path -and $$_.Path.StartsWith($$env:SPECTRE_DOSSIER + '\', 'OrdinalIgnoreCase') } | Stop-Process -Force"`
   Pop $0
   Sleep 500
 !macroend

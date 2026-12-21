@@ -1,7 +1,7 @@
 'use strict';
 // Ouvre une page du panneau comme une application. Démarre le serveur si besoin,
 // sans fenêtre : il s'arrête seul dix minutes après la fermeture de la dernière page.
-//   node ouvrir.js          tableau de bord, plein écran sur le deuxième écran
+//   node ouvrir.js          tableau de bord sur le deuxième écran : l'appli si elle est là, sinon Chrome ou Edge
 //   node ouvrir.js infos    vue Infos, dans le navigateur
 
 const fs = require('node:fs');
@@ -46,6 +46,9 @@ function ecran() {
 }
 
 async function principal() {
+  // L'appli de bureau, quand elle est là, fait la même chose dans sa propre fenêtre.
+  const appli = path.join(__dirname, '..', 'Spectre ORGA.exe');
+  if (process.argv[2] !== 'infos' && fs.existsSync(appli)) { spawn(appli, [], { detached: true, stdio: 'ignore' }).unref(); return; }
   await demarrerServeur();
   const navigateur = trouver('Google\\Chrome\\Application\\chrome.exe', 'Microsoft\\Edge\\Application\\msedge.exe');
   const infos = process.argv[2] === 'infos';

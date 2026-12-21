@@ -1,6 +1,7 @@
 'use strict';
 // Fabrique les applis à partir du dossier panneau :
 //   node construire.js windows   compile l'appli, la pose à la racine du projet et fait l'installateur
+//                                (--deja-compile pour ne refaire que l'installateur)
 //   node construire.js serveur   rassemble le serveur et Node dans sortie/serveur (utilisé pour Linux)
 //   node android/construire.js   appli Android
 const fs = require('node:fs'), path = require('node:path');
@@ -26,7 +27,7 @@ function copierServeur(vers) {
 
 function windows() {
   const cible = process.env.CARGO_TARGET_DIR || path.join(ICI, 'bureau/target');
-  execFileSync('cargo', ['build', '--release', ...(process.argv.includes('--hors-ligne') ? ['--offline'] : [])], { cwd: path.join(ICI, 'bureau'), stdio: 'inherit' });
+  if (!process.argv.includes('--deja-compile')) execFileSync('cargo', ['build', '--release', ...(process.argv.includes('--hors-ligne') ? ['--offline'] : [])], { cwd: path.join(ICI, 'bureau'), stdio: 'inherit' });
   const exe = path.join(cible, 'release/spectre-orga.exe'), contenu = path.join(SORTIE, 'windows');
   copierServeur(contenu);
   fs.copyFileSync(exe, path.join(contenu, 'Spectre ORGA.exe'));
