@@ -13,11 +13,11 @@ Les fichiers sont dans l'onglet **[Releases](../../releases/latest)**.
 
 | Appareil | Comment |
 |---|---|
-| **Windows** (PC de jeu) | Lancez l'installateur `… - Windows.exe` |
+| **Windows** (PC de jeu) | Lancez `Spectre-ORGA-…-Windows.exe` |
 | **Android** | Sur le PC : **Mes appareils**, visez le QR code avec l'appareil photo, puis **Télécharger l'appli** |
 | **iPhone, iPad** | Même QR code, puis dans Safari : **Partager > Sur l'écran d'accueil** |
-| **Mac** | Ouvrez `… - Mac.dmg` et glissez l'appli dans Applications. Elle trouve le PC toute seule |
-| **Linux** | `… - Linux.AppImage` (à rendre exécutable) ou `… - Linux.deb` |
+| **Mac** | Ouvrez `Spectre-ORGA-…-Mac.dmg` et glissez l'appli dans Applications. Elle trouve le PC toute seule |
+| **Linux** | `Spectre-ORGA-…-Linux.AppImage` (à rendre exécutable), ou le `.deb` sur Ubuntu et Debian |
 
 **Au premier lancement sur le PC de jeu**, collez la phrase secrète de Star Citizen : **Options > Comms, FOIP, VR & Head Tracking**, tout en bas.
 Mettez **Game Telemetry** et **Game Telemetry Actions** sur Oui, puis cliquez sur **Game Telemetry Passphrase** pour la copier.
@@ -63,7 +63,7 @@ node applis/android/construire.js
 node applis/construire.js windows
 ```
 
-Mac et Linux s'assemblent sur GitHub : onglet **Actions**, **Applis Mac et Linux**, **Run workflow**.
+Mac et Linux s'assemblent sur GitHub : onglet **Actions**, **Applis Mac et Linux**, **Run workflow**. Ensuite, **Publier Mac et Linux** dépose le résultat dans les téléchargements.
 
 La clé de signature Android (`applis/android/signature`) n'est pas dans ce dépôt. Sans elle, une nouvelle version ne s'installe pas par-dessus l'ancienne : gardez-en une copie en lieu sûr.
 

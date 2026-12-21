@@ -34,11 +34,11 @@ function windows() {
   try { fs.copyFileSync(exe, path.join(RACINE, 'Spectre ORGA.exe')); } catch (e) { throw new Error(e.code === 'EBUSY' ? 'Fermez Spectre ORGA avant de la refabriquer.' : e.message); }
   const nsis = [path.join(process.env.LOCALAPPDATA, 'tauri/NSIS/makensis.exe'), path.join(process.env['ProgramFiles(x86)'], 'NSIS/makensis.exe')].find((f) => fs.existsSync(f));
   if (!nsis) throw new Error('NSIS introuvable : pas d\'installateur');
-  const installateur = path.join(SORTIE, `Spectre ORGA ${VERSION} - Windows.exe`);
+  const installateur = path.join(SORTIE, `Spectre-ORGA-${VERSION}-Windows.exe`);
   execFileSync(nsis, ['/V2', '/INPUTCHARSET', 'UTF8', `/DVERSION=${VERSION}`, `/DSORTIE=${installateur}`, `/DCONTENU=${contenu}`, `/DICONE=${path.join(ICI, 'bureau/icons/icon.ico')}`, path.join(ICI, 'bureau/installateur.nsi')], { stdio: 'inherit' });
   fs.rmSync(contenu, { recursive: true });
   const apk = path.join(RACINE, 'panneau/public/spectre-orga.apk');
-  if (fs.existsSync(apk)) fs.copyFileSync(apk, path.join(SORTIE, `Spectre ORGA ${VERSION} - Android.apk`));
+  if (fs.existsSync(apk)) fs.copyFileSync(apk, path.join(SORTIE, `Spectre-ORGA-${VERSION}-Android.apk`));
   for (const f of fs.readdirSync(SORTIE)) console.log(`${(fs.statSync(path.join(SORTIE, f)).size / 1048576).toFixed(1)} Mo  ${f}`);
 }
 
