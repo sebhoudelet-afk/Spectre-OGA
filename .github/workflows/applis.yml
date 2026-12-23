@@ -23,9 +23,11 @@ jobs:
       - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: npx --yes @tauri-apps/cli@2 build --target universal-apple-darwin --bundles app,dmg
         working-directory: applis/bureau
-      - name: Vérifier et ouvrir l'appli
+      - name: Installer, ouvrir et retirer l'appli
         run: |
-          APP="applis/bureau/target/universal-apple-darwin/release/bundle/macos/Spectre ORGA.app"
+          cp applis/bureau/target/universal-apple-darwin/release/bundle/dmg/*.dmg Mac/Spectre-ORGA-0-Mac.dmg
+          bash Mac/installer.sh
+          APP="/Applications/Spectre ORGA.app"
           codesign --verify --deep --strict "$APP"
           lipo -archs "$APP/Contents/MacOS/spectre-orga"
           node panneau/serveur.js --demo --reseau > serveur.log 2>&1 &
@@ -34,6 +36,9 @@ jobs:
           sleep 15
           screencapture -x capture-mac.png || true
           pgrep -x spectre-orga
+          bash Mac/installer.sh   # par-dessus, comme une mise à jour
+          bash Mac/installer.sh --retirer
+          test ! -e "$APP"
       - name: Déposer dans les téléchargements
         if: inputs.version != ''
         env: { GH_TOKEN: "${{ github.token }}" }

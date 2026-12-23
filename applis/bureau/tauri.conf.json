@@ -13,7 +13,8 @@
     "active": true,
     "targets": "all",
     "category": "Utility",
-    "copyright": "Spectre ORGA. Projet de joueurs, non officiel.",
+    "copyright": "© 2026 sebhoudelet-afk. Projet de joueurs, non officiel.",
+    "publisher": "sebhoudelet-afk",
     "shortDescription": "Tableau de bord non officiel pour Star Citizen",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "macOS": { "minimumSystemVersion": "12.0", "signingIdentity": "-" }

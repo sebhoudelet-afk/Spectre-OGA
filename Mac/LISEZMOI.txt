@@ -1,0 +1,45 @@
+SPECTRE ORGA POUR MAC
+
+Il faut macOS 12 ou plus récent, puce Apple ou Intel.
+Star Citizen ne tourne pas sur Mac : l'appli affiche votre PC de jeu, sur le même
+réseau.
+
+
+INSTALLER
+
+1. Copiez tout ce dossier sur le Mac, par exemple avec une clé USB.
+2. Ouvrez Spectre-ORGA-...-Mac.dmg et glissez l'appli dans Applications.
+3. Ouvrez « Spectre ORGA » depuis le Launchpad.
+
+Ou bien, dans le Terminal, tapez « bash » et un espace, glissez le fichier
+installer.sh dans la fenêtre, puis appuyez sur Entrée.
+
+
+PREMIÈRE OUVERTURE
+
+- Si le Mac refuse d'ouvrir l'appli : Réglages Système > Confidentialité et
+  sécurité > Ouvrir quand même. L'appli n'est pas signée par un éditeur payant.
+- Si le Mac demande l'accès au réseau local, acceptez : c'est ainsi que l'appli
+  trouve le PC de jeu.
+- Sur le PC de jeu, ouvrez Spectre ORGA et autorisez les autres appareils dans
+  Réglages. Puis choisissez ce PC dans la liste, et recopiez le code affiché dans
+  « Mes appareils ».
+
+
+METTRE À JOUR
+
+Remplacez le fichier .dmg de ce dossier par le nouveau, puis refaites
+l'installation. Vos réglages sont gardés.
+
+
+DÉSINSTALLER
+
+Mettez Spectre ORGA à la corbeille, ou dans le Terminal :
+
+       bash installer.sh --retirer
+
+
+Une question, un problème : sebhoudelet@gmail.com
+
+Projet de joueurs, non officiel, gratuit. Ni approuvé ni soutenu par Roberts Space
+Industries ou Cloud Imperium Games.

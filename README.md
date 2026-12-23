@@ -61,7 +61,7 @@ Chaque fichier est comparé à l'empreinte annoncée par GitHub avant d'être in
 - Sur iPhone et iPad, l'icône contient la clé de l'appareil. **Mes appareils > Retirer** l'annule aussitôt.
 - La phrase secrète reste sur le PC de jeu, dans ses réglages. Elle n'est envoyée qu'au jeu.
 - Pour tout effacer : désinstallez l'appli, puis supprimez le dossier `%APPDATA%\fr.spectreorga.app`.
-- Une question ou un problème, y compris de confidentialité : onglet **Issues** de ce dépôt.
+- Une question ou un problème, y compris de confidentialité : [sebhoudelet@gmail.com](mailto:sebhoudelet@gmail.com).
 
 L'appli ne joue jamais à votre place : chaque action part d'un appui volontaire, et une action refusée par le jeu n'est pas relancée.
 
@@ -72,7 +72,7 @@ L'appli ne joue jamais à votre place : chaque action part d'un appui volontaire
 | `panneau` | Le serveur et toutes les pages, communs à tous les appareils ([notice](panneau/LISEZMOI.md)) |
 | `applis/bureau` | Appli de bureau (Rust, Tauri) : Windows, Mac, Linux |
 | `applis/android` | Appli Android (Java) |
-| `Linux` | Dossier à copier sur un PC Linux : `installer.sh` et sa notice. Le `.deb` se pose à côté, il n'est pas dans Git |
+| `Linux`, `Mac` | Dossiers à copier sur l'ordinateur : `installer.sh` et sa notice. Le `.deb` ou le `.dmg` se pose à côté, il n'est pas dans Git |
 | `applis/icones` | Logo d'origine, emblème redessiné, et `dessiner.py` qui fabrique toutes les icônes |
 
 Pour une nouvelle version, changez son numéro dans `panneau/version.json`, `applis/bureau/tauri.conf.json` et `applis/bureau/Cargo.toml` : les tests vérifient qu'ils concordent. Puis, dans cet ordre :
@@ -88,6 +88,10 @@ Créez d'abord la version sur GitHub avec les fichiers Windows et Android. Mac e
 Les applis cherchent leurs mises à jour dans les Releases du dépôt indiqué par `depot` dans `panneau/version.json`. **Ce dépôt doit être public** : GitHub ne montre rien d'un dépôt privé. Gardez les noms de fichiers produits par ces commandes, avec une étiquette de version comme `v1.1.0`.
 
 La clé de signature Android (`applis/android/signature`) n'est pas dans ce dépôt. Sans elle, une nouvelle version ne s'installe pas par-dessus l'ancienne : gardez-en une copie en lieu sûr.
+
+## Auteur
+
+Spectre ORGA est fait par [sebhoudelet-afk](https://github.com/sebhoudelet-afk). Pour me joindre : [sebhoudelet@gmail.com](mailto:sebhoudelet@gmail.com).
 
 ## Licence
 

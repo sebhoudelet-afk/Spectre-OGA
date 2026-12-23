@@ -5,10 +5,10 @@ panneau/miseajour/
 applis/android/signature/
 sauvegarde/
 .fenetre/
-.claude/
 # Fabriqué
 target/
 applis/sortie/
 /Linux/*.deb
+/Mac/*.dmg
 applis/bureau/gen/
 /Spectre ORGA.exe

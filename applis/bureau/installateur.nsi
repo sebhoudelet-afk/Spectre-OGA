@@ -53,7 +53,8 @@ Section
     CreateShortcut "$DESKTOP\${NOM}.lnk" "$INSTDIR\Spectre ORGA.exe"
   WriteRegStr HKCU "${CLE}" "DisplayName" "${NOM}"
   WriteRegStr HKCU "${CLE}" "DisplayVersion" "${VERSION}"
-  WriteRegStr HKCU "${CLE}" "Publisher" "Spectre ORGA"
+  WriteRegStr HKCU "${CLE}" "Publisher" "sebhoudelet-afk"
+  WriteRegStr HKCU "${CLE}" "Contact" "sebhoudelet@gmail.com"
   WriteRegStr HKCU "${CLE}" "DisplayIcon" "$INSTDIR\Spectre ORGA.exe"
   WriteRegStr HKCU "${CLE}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${CLE}" "UninstallString" '"$INSTDIR\Désinstaller.exe"'

@@ -49,5 +49,7 @@ Cela arrive avec certaines cartes NVIDIA. Lancez l'appli ainsi :
        WEBKIT_DISABLE_DMABUF_RENDERER=1 ~/.local/share/spectre-orga/spectre-orga
 
 
+Une question, un problème : sebhoudelet@gmail.com
+
 Projet de joueurs, non officiel, gratuit. Ni approuvé ni soutenu par Roberts Space
 Industries ou Cloud Imperium Games.
