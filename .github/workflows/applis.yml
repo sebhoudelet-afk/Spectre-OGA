@@ -1,7 +1,7 @@
-# Assemble les applis Mac et Linux, qui ne peuvent l'être que sur un Mac et un Linux,
-# les ouvre pour de vrai, puis les dépose dans une version déjà créée (onglet Releases).
-# Lancement à la main : onglet Actions, « Applis Mac et Linux », Run workflow.
-name: Applis Mac et Linux
+# Essaie l'installateur Windows d'une version déjà créée (onglet Releases). Assemble les applis Mac
+# et Linux, qui ne peuvent l'être que sur un Mac et un Linux, les ouvre pour de vrai, puis les y dépose.
+# Lancement à la main : onglet Actions, « Essayer et assembler les applis », Run workflow.
+name: Essayer et assembler les applis
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +11,38 @@ permissions:
 env:
   VERSION: ${{ inputs.version }}
 jobs:
+  windows:
+    if: inputs.version != ''
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Installer, ouvrir, mettre à jour et retirer l'appli
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download $env:VERSION -p '*-Windows.exe'
+          $exe = (Get-Item *-Windows.exe).FullName
+          $dossier = "$env:LOCALAPPDATA\Programs\Spectre ORGA"
+          New-Item -ItemType Directory -Force "$env:APPDATA\fr.spectreorga.app" | Out-Null
+          '{"pc":"localhost:8642"}' | Set-Content "$env:APPDATA\fr.spectreorga.app\reglages.json"
+          function Tester {
+            for ($i = 0; $i -lt 30; $i++) {
+              Start-Sleep 2
+              try { $v = (Invoke-WebRequest http://127.0.0.1:8642/a -TimeoutSec 3).Headers['x-spectre-orga'] } catch { continue }
+              if ("v$v" -ne $env:VERSION) { throw "Version servie : $v" }
+              if (-not (Get-Process 'Spectre ORGA' -ErrorAction SilentlyContinue)) { throw "La fenêtre s'est fermée" }
+              "Ouverte, version $v"; return
+            }
+            throw "L'appli ne répond pas"
+          }
+          Start-Process $exe '/S' -Wait
+          Get-ChildItem $dossier | Select-Object Name, Length
+          Start-Process "$dossier\Spectre ORGA.exe"; Tester
+          Start-Process $exe '/S /RELANCER' -Wait; Tester   # par-dessus, comme une mise à jour
+          Start-Process (Get-Item "$dossier\D*sinstaller.exe").FullName '/S' -Wait
+          for ($i = 0; $i -lt 20 -and (Test-Path $dossier); $i++) { Start-Sleep 1 }
+          if (Test-Path $dossier) { Get-ChildItem $dossier; throw 'Des fichiers restent' }
+          'Installée, ouverte, mise à jour et retirée'
   mac:
     runs-on: macos-latest
     timeout-minutes: 40

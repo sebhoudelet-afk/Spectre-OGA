@@ -5,19 +5,37 @@
 //   node construire.js serveur   rassemble le serveur et Node dans sortie/serveur (utilisé pour Linux)
 //   node android/construire.js   appli Android
 const fs = require('node:fs'), path = require('node:path');
+const os = require('node:os');
 const { execFileSync } = require('node:child_process');
+const { presentation } = require('./vitrine');
 
 const ICI = __dirname, RACINE = path.join(ICI, '..'), SORTIE = path.join(ICI, 'sortie');
 const VERSION = require('../panneau/version.json').version;
+
+// Les applis distribuées ne livrent pas le code source : commentaires et noms d'origine sont retirés.
+// ESBUILD : chemin d'un esbuild déjà présent. Sinon npx prend cette version précise.
+function compacter(panneau) {
+  const js = (d) => fs.readdirSync(path.join(panneau, d)).filter((f) => /\.(js|css)$/.test(f)).map((f) => `${d}/${f}`);
+  const passer = (fichiers, ...options) => {
+    const a = [...fichiers, '--minify', '--charset=utf8', '--legal-comments=none', '--log-level=warning', '--allow-overwrite', '--outbase=.', '--outdir=.', ...options], o = { cwd: panneau, stdio: 'inherit' };
+    if (process.env.ESBUILD) execFileSync(process.env.ESBUILD, a, o); else execFileSync('npx', ['--yes', 'esbuild@0.28.2', ...a], { ...o, shell: process.platform === 'win32' });
+  };
+  passer(['serveur.js', 'simulateur.js', ...js('lib')], '--platform=node', '--format=cjs');
+  passer(js('public'), '--format=esm');
+  for (const f of fs.readdirSync(path.join(panneau, 'lib')).filter((x) => x.endsWith('.json'))) { const c = path.join(panneau, 'lib', f); fs.writeFileSync(c, JSON.stringify(JSON.parse(fs.readFileSync(c, 'utf8')))); }
+  for (const f of fs.readdirSync(path.join(panneau, 'public')).filter((x) => x.endsWith('.html'))) { const c = path.join(panneau, 'public', f); fs.writeFileSync(c, fs.readFileSync(c, 'utf8').replace(/<!--[\s\S]*?-->/g, '')); }
+}
 
 // Uniquement les fichiers du programme : jamais la phrase secrète, les appareils ni l'historique du joueur.
 function copierServeur(vers) {
   fs.rmSync(vers, { recursive: true, force: true });
   const panneau = path.join(RACINE, 'panneau');
   for (const f of ['serveur.js', 'simulateur.js', 'version.json', 'lib', 'public']) fs.cpSync(path.join(panneau, f), path.join(vers, 'panneau', f), { recursive: true });
+  compacter(path.join(vers, 'panneau'));
   const intrus = fs.readdirSync(vers, { recursive: true }).filter((f) => /local\.json|\.log$|\.keystore|mot-de-passe|\.fenetre/.test(f));
   if (intrus.length) throw new Error(`Fichier personnel dans le paquet : ${intrus}`);
-  for (const f of ['LICENCE-SDK-STAR-CITIZEN.txt', 'README.md']) fs.copyFileSync(path.join(RACINE, f), path.join(vers, f));
+  fs.copyFileSync(path.join(RACINE, 'LICENCE-SDK-STAR-CITIZEN.txt'), path.join(vers, 'LICENCE-SDK-STAR-CITIZEN.txt'));
+  fs.writeFileSync(path.join(vers, 'README.md'), presentation());
   const node = path.join(vers, process.platform === 'win32' ? 'node.exe' : 'node');
   fs.copyFileSync(process.execPath, node);
   if (process.platform !== 'win32') fs.chmodSync(node, 0o755);
@@ -33,9 +51,12 @@ function retirerAnciennes() {
   }
 }
 
+// Rust écrit dans l'appli le chemin des fichiers compilés, donc le nom de session Windows : on le remplace.
+const sansChemins = [[RACINE, 'spectre-orga'], [os.homedir(), '~']].map(([a, b]) => `--remap-path-prefix=${a}=${b}`).join('\x1f');
+
 function windows() {
   const cible = process.env.CARGO_TARGET_DIR || path.join(ICI, 'bureau/target');
-  if (!process.argv.includes('--deja-compile')) execFileSync('cargo', ['build', '--release', ...(process.argv.includes('--hors-ligne') ? ['--offline'] : [])], { cwd: path.join(ICI, 'bureau'), stdio: 'inherit' });
+  if (!process.argv.includes('--deja-compile')) execFileSync('cargo', ['build', '--release', ...(process.argv.includes('--hors-ligne') ? ['--offline'] : [])], { cwd: path.join(ICI, 'bureau'), stdio: 'inherit', env: { ...process.env, CARGO_ENCODED_RUSTFLAGS: sansChemins } });
   const exe = path.join(cible, 'release/spectre-orga.exe'), contenu = path.join(SORTIE, 'windows');
   copierServeur(contenu);
   fs.copyFileSync(exe, path.join(contenu, 'Spectre ORGA.exe'));

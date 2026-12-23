@@ -4,7 +4,7 @@
 
 <p align="center">Le tableau de bord de <b>Star Citizen</b> sur votre deuxième écran, votre tablette et votre téléphone.<br>Vol, boucliers, santé, soif, saut quantum, missions, carrière, et les commandes du jeu en un appui.</p>
 
-<p align="center"><a href="../../releases/latest"><b>Télécharger</b></a> · <a href="AIDE.md"><b>Aide</b></a> · <a href="mailto:sebhoudelet@gmail.com"><b>Contact</b></a></p>
+<p align="center"><a href="https://github.com/sebhoudelet-afk/Spectre-ORGA-releases/releases/latest"><b>Télécharger</b></a> · <a href="AIDE.md"><b>Aide</b></a> · <a href="mailto:sebhoudelet@gmail.com"><b>Contact</b></a></p>
 
 <p align="center"><img src="docs/images/deck-32.jpg" width="900" alt="Deck de 32 touches en vol : vitesse, boucliers, coque, carburant, voyants et commandes"></p>
 
@@ -54,7 +54,7 @@ Temps de jeu, missions, argent, vaisseaux pilotés, lieux fréquentés, pertes e
 Le pas à pas en images est dans l'**[aide](AIDE.md)**.
 
 L'appli tourne d'abord sur le **PC de jeu** : c'est lui qui lit Star Citizen. Les autres appareils s'y relient, sur le même réseau.
-Les fichiers sont dans l'onglet **[Releases](../../releases/latest)**.
+Les fichiers sont dans l'onglet **[Releases](https://github.com/sebhoudelet-afk/Spectre-ORGA-releases/releases/latest)**.
 
 | Appareil | Comment |
 |---|---|
@@ -129,9 +129,15 @@ node applis/android/construire.js
 node applis/construire.js windows
 ```
 
-Créez d'abord la version sur GitHub avec les fichiers Windows et Android. Mac et Linux s'assemblent ensuite là-bas : onglet **Actions**, **Applis Mac et Linux**, **Run workflow**, avec l'étiquette de cette version. Les applis y sont essayées, puis déposées dans les téléchargements.
+Il y a deux dépôts : celui-ci, **privé**, garde le code ; `Spectre-ORGA-releases`, **public**, ne montre que la présentation, l'aide et les téléchargements.
 
-Les applis cherchent leurs mises à jour dans les Releases du dépôt indiqué par `depot` dans `panneau/version.json`. **Ce dépôt doit être public** : GitHub ne montre rien d'un dépôt privé. Gardez les noms de fichiers produits par ces commandes, avec une étiquette de version comme `v1.1.0`.
+1. Ici, créez la version avec les fichiers Windows et Android.
+2. Onglet **Actions**, **Essayer et assembler les applis**, **Run workflow**, avec l'étiquette de cette version : l'installateur Windows y est essayé, Mac et Linux y sont assemblés, essayés, puis déposés dans la version.
+3. Recopiez les cinq fichiers dans une version de même étiquette du dépôt public, puis ses pages, que `node applis/vitrine.js <dossier>` rassemble.
+
+Les applis distribuées sont compactées par esbuild : commentaires et noms d'origine n'y sont plus.
+
+Les applis cherchent leurs mises à jour dans les Releases du dépôt indiqué par `depot` dans `panneau/version.json`. **Ce dépôt-là doit rester public** : GitHub ne montre rien d'un dépôt privé. Gardez les noms de fichiers produits par ces commandes, avec une étiquette de version comme `v1.1.0`.
 
 La clé de signature Android (`applis/android/signature`) n'est pas dans ce dépôt. Sans elle, une nouvelle version ne s'installe pas par-dessus l'ancienne : gardez-en une copie en lieu sûr.
 

@@ -1,6 +1,6 @@
 # Aide de Spectre ORGA
 
-[Présentation](README.md) · [Télécharger](../../releases/latest) · Une question : [sebhoudelet@gmail.com](mailto:sebhoudelet@gmail.com)
+[Présentation](README.md) · [Télécharger](https://github.com/sebhoudelet-afk/Spectre-ORGA-releases/releases/latest) · Une question : [sebhoudelet@gmail.com](mailto:sebhoudelet@gmail.com)
 
 **Installer**
 - [1. Le PC de jeu](#1-le-pc-de-jeu)
@@ -27,7 +27,7 @@
 
 Commencez toujours par lui : c'est le seul qui lit Star Citizen, les autres appareils s'y relient.
 
-1. Dans les [téléchargements](../../releases/latest), prenez `Spectre-ORGA-…-Windows.exe`.
+1. Dans les [téléchargements](https://github.com/sebhoudelet-afk/Spectre-ORGA-releases/releases/latest), prenez `Spectre-ORGA-…-Windows.exe`.
 2. Lancez-le. Si Windows affiche un écran bleu : **Informations complémentaires > Exécuter quand même**. L'appli n'est pas signée par un éditeur payant.
 3. Ouvrez **Spectre ORGA**, puis choisissez **Star Citizen tourne sur ce PC**.
 
