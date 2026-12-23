@@ -6,13 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       version: { description: "Étiquette de la version à compléter, par exemple v1.2.0. Vide : essai seulement", required: false }
+      quoi: { description: "Système à traiter", type: choice, options: [tout, windows, mac, linux], default: tout }
 permissions:
   contents: write
 env:
   VERSION: ${{ inputs.version }}
 jobs:
   windows:
-    if: inputs.version != ''
+    if: inputs.version != '' && contains(fromJSON('["tout", "windows"]'), inputs.quoi)
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -25,6 +26,8 @@ jobs:
           $dossier = "$env:LOCALAPPDATA\Programs\Spectre ORGA"
           New-Item -ItemType Directory -Force "$env:APPDATA\fr.spectreorga.app" | Out-Null
           '{"pc":"localhost:8642"}' | Set-Content "$env:APPDATA\fr.spectreorga.app\reglages.json"
+          # Start-Process -Wait attendrait aussi l'appli rouverte par l'installateur.
+          function Lancer($f, $a) { $p = Start-Process $f $a -PassThru; if (-not $p.WaitForExit(120000)) { throw "$f ne finit pas" } }
           function Tester {
             for ($i = 0; $i -lt 30; $i++) {
               Start-Sleep 2
@@ -35,15 +38,16 @@ jobs:
             }
             throw "L'appli ne répond pas"
           }
-          Start-Process $exe '/S' -Wait
+          Lancer $exe '/S'
           Get-ChildItem $dossier | Select-Object Name, Length
           Start-Process "$dossier\Spectre ORGA.exe"; Tester
-          Start-Process $exe '/S /RELANCER' -Wait; Tester   # par-dessus, comme une mise à jour
-          Start-Process (Get-Item "$dossier\D*sinstaller.exe").FullName '/S' -Wait
+          Lancer $exe '/S /RELANCER'; Tester   # par-dessus, comme une mise à jour
+          Lancer (Get-Item "$dossier\D*sinstaller.exe").FullName '/S'
           for ($i = 0; $i -lt 20 -and (Test-Path $dossier); $i++) { Start-Sleep 1 }
           if (Test-Path $dossier) { Get-ChildItem $dossier; throw 'Des fichiers restent' }
           'Installée, ouverte, mise à jour et retirée'
   mac:
+    if: contains(fromJSON('["tout", "mac"]'), inputs.quoi)
     runs-on: macos-latest
     timeout-minutes: 40
     steps:
@@ -83,6 +87,7 @@ jobs:
         continue-on-error: true # simple témoin : le stockage gratuit de GitHub peut être plein
         with: { name: capture-mac, path: capture-mac.png, retention-days: 3 }
   linux:
+    if: contains(fromJSON('["tout", "linux"]'), inputs.quoi)
     runs-on: ubuntu-22.04
     timeout-minutes: 40
     steps:
