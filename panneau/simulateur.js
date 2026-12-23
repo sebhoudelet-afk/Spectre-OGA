@@ -34,6 +34,8 @@ function creerMonde({ aPied = false } = {}) {
     v_power_toggle_shields: bascule(e, 'boucliersOn'), v_power_toggle_weapons: bascule(e, 'armesOn'),
     v_open_all_doors: () => { e.porte = 'OPENED'; }, v_close_all_doors: () => { e.porte = 'CLOSED'; },
     v_lock_all_doors: () => { e.verrou = 'LOCKED'; }, v_unlock_all_doors: () => { e.verrou = 'UNLOCKED'; },
+    v_toggle_all_doors: () => { e.porte = e.porte === 'OPENED' ? 'CLOSED' : 'OPENED'; }, v_toggle_all_doorlocks: () => { e.verrou = e.verrou === 'LOCKED' ? 'UNLOCKED' : 'LOCKED'; },
+    v_ifcs_throttle_swap_mode: bascule(e.r, 'ifcs_cruise_mode'), v_operator_mode_cycle_forward: () => { const l = ['FLIGHT', 'COMBAT', 'SCANNING', 'MINING', 'QUANTUM_NAVIGATION']; e.poste = l[(l.indexOf(e.poste) + 1) % l.length]; },
     v_set_flight_mode: () => { e.poste = 'FLIGHT'; }, v_set_guns_mode: () => { e.poste = 'COMBAT'; },
     v_set_quantum_mode: () => { e.poste = 'QUANTUM_NAVIGATION'; }, v_set_scan_mode: () => { e.poste = 'SCANNING'; },
     v_set_mining_mode: () => { e.poste = 'MINING'; },

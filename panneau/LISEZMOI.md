@@ -16,19 +16,27 @@ Les touches s'activent une fois entré dans l'univers.
 |---|---|
 | `Lancer le panneau.cmd` | Ce PC uniquement |
 | `Lancer pour tablette.cmd` | Ouvre l'accès aux autres appareils pour cette fois, code affiché dans la fenêtre. L'appli fait la même chose dans **Mes appareils** |
-| `Mon tableau de bord.cmd` | Application plein écran sur le deuxième écran : direct, instruments, session et carrière |
-| `Infos en jeu.cmd` | Vue compacte : santé, soif, faim, vol, vitesse, quantum |
+| `Mon tableau de bord.cmd` | Application plein écran sur le deuxième écran : deck, session, instruments et carrière |
+| `Infos en jeu.cmd` | Mini deck en lecture seule : douze touches selon la situation |
 | `Essayer sans le jeu.cmd` | Vaisseau simulé, pour découvrir le panneau |
 
-## Tableau de bord
+## Deck et autres vues
 
-Trois vues, en lecture seule :
+Le **Deck** affiche 32 ou 15 touches à écran et une bande tactile. Le nombre de touches se choisit dans **Réglages**, pour chaque appareil.
 
-- **En direct** : état du personnage, vol, boucliers, saut quantum, mission suivie, solde, journal de la session.
-- **Instruments** : les 138 valeurs que sait afficher le module Stream Deck officiel de CIG (StarDeck), sur une seule page. En vol, les grands cadrans montrent le vaisseau ; à pied, le personnage.
+- Avec 32 touches, la colonne de gauche change de page : Vol, Vaisseau, À pied, Social. Armes, Scan, Minage et Récup s'ouvrent depuis Vaisseau.
+- Avec 15 touches, la première touche ouvre la liste des pages et **Suite** montre le reste de la page. Les mêmes commandes sont accessibles.
+- La page suit votre situation : à pied, en vol, minage, récupération ou scan. Une page ouverte à la main reste jusqu'au prochain changement. Seul l'affichage change, aucune action n'est envoyée.
+- Un appui sur un écran de la bande passe à l'onglet suivant ; un appui sur la touche du jeu montre les images par seconde, puis celles du serveur.
+- Voyants : vert normal, ambre attention, rouge alarme. Triangle : le jeu a refusé l'action.
+
+Les autres vues :
+
+- **Session** : chiffres, solde et journal de la session.
+- **Instruments** : les 138 valeurs du catalogue officiel de télémétrie, sur une seule page. En vol, les grands cadrans montrent le vaisseau ; à pied, le personnage.
+- **Réglages** : nombre de touches, QR code d'installation pour téléphone et tablette, mises à jour.
 - **Carrière** : temps de jeu, missions, argent, vaisseaux, lieux, pertes, records. Les chiffres viennent des journaux que le jeu écrit (`Game.log` et `logbackups`) ; le panneau les lit sans les modifier.
 
-Le panneau et le Stream Deck lisent la même télémétrie du jeu, chacun de son côté : les deux peuvent tourner ensemble.
 Sources, unités et seuils d'alerte suivent `crates/sc-field-catalog/fields.toml` du [SDK officiel](https://github.com/cig-oss/starcitizen-sdk). Ils sont réunis dans `public/champs.js`.
 
 Bon à savoir :
@@ -41,9 +49,9 @@ Bon à savoir :
 - Le dossier du jeu est retrouvé dans le journal du lanceur officiel. S'il se trompe, indiquez `dossierJeu` dans `config.local.json`.
 - Lancé ainsi, le panneau n'a pas de fenêtre. Il s'arrête seul dix minutes après la fermeture de la dernière page.
 
-## Infos par-dessus le jeu
+## Mini deck par-dessus le jeu
 
-Dans la vue Infos, cliquez sur **Garder au-dessus du jeu** : une petite fenêtre reste au premier plan, à placer et redimensionner librement.
+Dans **Mini deck**, cliquez sur **Garder au-dessus du jeu** : une petite fenêtre reste au premier plan, à placer et redimensionner librement.
 Le jeu doit être en mode **sans bordure** (Borderless) et l'onglet doit rester ouvert. Chrome ou Edge conseillé.
 C'est une fenêtre Windows ordinaire : rien n'est ajouté au jeu.
 
@@ -51,8 +59,9 @@ C'est une fenêtre Windows ordinaire : rien n'est ajouté au jeu.
 
 - Liseré jaune et noir : action lourde (autodestruction, éjection, coupure d'énergie, saut quantum). Maintenez la touche une seconde.
 - Touche grisée : le jeu ne propose pas cette action.
-- L'onglet **Toutes** montre la liste exacte envoyée par le jeu.
-- Pour réorganiser le panneau, modifiez `public/touches.js`.
+- La page **Touches** range toutes les commandes par thème ; son onglet **Toutes** montre la liste exacte envoyée par le jeu.
+- Pour réorganiser le deck, modifiez `public/disposition.js` ; pour la page Touches, `public/touches.js`.
+- Les pictogrammes de `public/pictos.js` sont dessinés pour ce projet. N'y ajoutez aucune icône du jeu ni des outils de CIG : leur licence l'interdit.
 
 ## Règles de CIG
 
@@ -64,6 +73,7 @@ Doc officielle : https://developers.robertsspaceindustries.com/sc/sdk/5.0.0/tele
 
 - La phrase secrète est enregistrée en clair dans `config.local.json`. Ne partagez pas ce fichier.
 - L'accès des autres appareils n'est pas chiffré : réseau privé uniquement. Leurs empreintes sont dans `appareils.local.json` ; la phrase secrète ne quitte jamais ce PC.
+- Mises à jour : `lib/miseajour.js` interroge les Releases GitHub du dépôt nommé dans `version.json`. Seule une copie posée par l'installateur Windows se remplace toute seule ; ce dossier de travail signale seulement les nouvelles versions.
 - L'API peut changer à chaque mise à jour du jeu. `lib/schema.json` correspond au SDK 5.0.4.
 
 ## Vérifier après une modification

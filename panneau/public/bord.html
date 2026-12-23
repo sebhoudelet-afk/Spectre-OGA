@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d0f18">
+<meta name="theme-color" content="#0a0b0d">
 <title>Spectre ORGA</title>
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-180.png">
@@ -12,119 +12,47 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Spectre ORGA">
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="bord.css">
 <script type="module" src="bord.js"></script>
 </head>
-<body data-astre="espace">
+<body>
 <header class="haut">
   <p class="joueur"><img src="icone.svg" alt=""><strong id="joueur">Spectre ORGA</strong><span id="liaison" data-etat="connexion"><i></i><span id="liaison-texte">Connexion</span></span></p>
   <nav class="vues" aria-label="Vues">
-    <button type="button" id="b-direct" aria-pressed="true">En direct</button>
+    <button type="button" id="b-deck" aria-pressed="true">Deck</button>
+    <button type="button" id="b-session" aria-pressed="false">Session</button>
     <button type="button" id="b-instruments" aria-pressed="false">Instruments</button>
     <button type="button" id="b-carriere" aria-pressed="false">Carrière</button>
-    <a href="./">Commandes</a>
+    <a href="./">Touches</a>
+    <button type="button" id="b-reglages" aria-pressed="false">Réglages</button>
   </nav>
   <p id="bloc-solde" class="solde" hidden><span id="solde"></span> <small>aUEC</small> <span id="solde-ecart"></span></p>
   <time id="heure"></time>
   <a id="appareils" href="appareils.html" hidden>Mes appareils</a>
-  <a id="mini" href="infos.html" target="_blank">Mini fenêtre</a>
+  <a id="mini" href="infos.html" target="_blank">Mini deck</a>
   <a id="autre-pc" href="spectre://pc" hidden>Autre PC</a>
   <button type="button" id="plein">Plein écran</button>
 </header>
 <p id="avis" class="avis" role="status" hidden><span id="avis-texte"></span> <a id="avis-lien" href="./" hidden>Relier le jeu</a></p>
 
-<main id="direct" class="direct" data-vue="ferme">
-  <section class="scene" aria-label="Situation">
-    <svg class="decor" viewBox="0 0 1440 507" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="g-ciel" x1="0" y1="0" x2="1" y2="1"><stop class="ciel1" offset="0"/><stop class="ciel2" offset="1"/></linearGradient>
-        <radialGradient id="g-lueur"><stop class="atm" offset="0" stop-opacity=".55"/><stop class="atm" offset=".45" stop-opacity=".16"/><stop class="atm" offset="1" stop-opacity="0"/></radialGradient>
-        <radialGradient id="g-air"><stop class="atm" offset=".9" stop-opacity=".7"/><stop class="atm" offset=".945" stop-opacity=".28"/><stop class="atm" offset="1" stop-opacity="0"/></radialGradient>
-        <radialGradient id="g-astre" cx=".3" cy=".16" r=".95"><stop class="c1" offset="0"/><stop class="c2" offset=".42"/><stop class="c3" offset=".88"/></radialGradient>
-        <linearGradient id="g-roche" x1="0" y1="0" x2=".8" y2="1"><stop class="c1" offset="0"/><stop class="c2" offset=".4"/><stop class="c3" offset="1"/></linearGradient>
-        <clipPath id="disque"><circle cx="1090" cy="600" r="450"/></clipPath>
-      </defs>
-      <rect width="1440" height="507" fill="url(#g-ciel)"/>
-      <g id="etoiles"></g>
-      <ellipse cx="820" cy="90" rx="640" ry="260" fill="url(#g-lueur)" opacity=".5"/>
-      <g class="planete">
-        <circle cx="1090" cy="600" r="492" fill="url(#g-air)"/>
-        <circle cx="1090" cy="600" r="450" fill="url(#g-astre)"/>
-        <g clip-path="url(#disque)" class="nuages">
-          <path d="M640 420c140-70 260 12 400-34s250-92 420-30v40c-160-52-280 10-420 44s-270-26-400 30z"/>
-          <path d="M620 520c180-60 300 30 470-8s260-70 400-20v26c-150-40-260 6-400 32s-300-40-470 20z"/>
-          <path d="M800 270c90-42 180-8 280-30s150-30 240 4c-90-14-160 8-240 26s-180-18-280 0z"/>
-        </g>
-      </g>
-      <g class="roche">
-        <path d="M748 507l34-96 74-62 40-104 112-72 128 14 92-62 134 38 96 92v252z" fill="url(#g-roche)"/>
-        <path class="ombre" d="M896 245l62 92-28 98 64 72H748l34-96 74-62zM1136 187l-40 120 88 70-30 130h150l36-168-112-128z"/>
-        <path class="arete" d="M856 349l40-104 112-72 128 14 92-62 134 38" fill="none"/>
-        <g class="feux"><circle cx="1010" cy="352" r="3.4"/><circle cx="1032" cy="360" r="2.4"/><circle cx="1050" cy="346" r="3"/><circle cx="1070" cy="366" r="2.2"/><circle cx="1086" cy="352" r="3.4"/><circle cx="1028" cy="384" r="2.2"/><circle cx="1058" cy="390" r="2.8"/></g>
-        <path class="debris" d="M640 150l26-14 24 12-6 22-28 8zM560 300l14-10 16 8-4 14-18 2zM716 78l10-8 12 6-4 10-14 2zM470 210l8-6 10 6-4 8-10 0zM1010 70l16-10 18 8-6 16-20 2z"/>
-      </g>
-      <g id="trainees" class="trainees"></g>
-    </svg>
+<p id="maj-android" class="avis" role="status" hidden><span id="maj-texte"></span> <a id="maj-lien" href="spectre://maj">Mettre à jour</a></p>
 
-    <div class="scene-tete">
-      <h1 id="titre">Tableau de bord</h1>
-      <p id="sous-titre"></p>
-    </div>
-    <div id="boussole" class="boussole" hidden aria-hidden="true"><div id="ruban" class="ruban"></div></div>
-    <div id="saut" class="saut" hidden>
-      <p id="q-etat"></p>
-      <p id="q-arrivee" class="q-arrivee"></p>
-      <progress id="q-barre" max="1" value="0" aria-label="Progression du saut"></progress>
-      <p id="q-detail"></p>
-    </div>
-    <div class="scene-pied">
-      <p id="vitesse-bloc" class="vitesse" hidden><output id="vitesse">—</output><span id="unite">km/h</span><span id="mode"></span></p>
-      <dl id="cadrans" class="cadrans"></dl>
-    </div>
-  </section>
+<p id="avis-icone" class="avis doux" hidden><span id="avis-icone-texte"></span> <a href="/i" id="avis-icone-lien"></a> <button type="button" id="avis-icone-non">Plus tard</button></p>
 
-  <div class="cote">
-    <section id="mission" aria-label="Mission suivie">
-      <h2>Mission suivie</h2>
-      <p id="m-titre" class="m-titre">Aucune mission suivie</p>
-      <p id="m-objectif"></p>
-      <div id="m-etapes" class="etapes"></div>
-      <p id="m-detail" class="discret"></p>
-    </section>
-    <section class="fil" aria-label="Journal de la session">
-      <h2 id="fil-titre">Journal de la session</h2>
-      <ol id="fil"></ol>
-    </section>
+<main id="deck" class="deck">
+  <h1 class="oral">Deck</h1>
+  <div id="boitier" class="boitier grain">
+    <p class="marque" aria-hidden="true"><img src="icone.svg" alt=""><span>Spectre <b>ORGA</b></span><em id="nef"></em></p>
+    <div id="bande" class="bande" role="group" aria-label="Bande tactile"></div>
+    <div id="touches" class="touches" role="group" aria-label="Touches"></div>
   </div>
+</main>
 
-  <section class="corps" aria-label="État du personnage">
-    <div id="vitaux" class="vitaux"></div>
-    <dl id="corps-detail" class="ligne"></dl>
-    <p id="corps-vide" class="vide">Lancez Star Citizen et entrez dans l'univers : votre santé, votre soif et votre vol s'affichent ici.</p>
-  </section>
-
-  <section id="vaisseau" class="vaisseau" aria-label="Vaisseau" hidden>
-    <svg id="boucliers" class="boucliers" viewBox="0 0 200 200" role="img">
-      <path class="coque" d="M100 38l12 34 8 22 40 34v14l-38-8-4 20 14 12v8l-32-6-32 6v-8l14-12-4-20-38 8v-14l40-34 8-22z"/>
-      <path data-face="avant" class="face" d="M46 46a76 76 0 0 1 108 0" pathLength="100"/>
-      <path data-face="droite" class="face" d="M160 53a76 76 0 0 1 0 94" pathLength="100"/>
-      <path data-face="arriere" class="face" d="M154 154a76 76 0 0 1-108 0" pathLength="100"/>
-      <path data-face="gauche" class="face" d="M40 147a76 76 0 0 1 0-94" pathLength="100"/>
-    </svg>
-    <div id="jauges" class="jauges"></div>
-    <ul id="voyants" class="voyants"></ul>
-    <dl id="etats" class="ligne"></dl>
-  </section>
-
-  <section id="courbe" class="courbe" aria-labelledby="courbe-titre">
-    <h2 id="courbe-titre">Temps de jeu, 14 derniers jours</h2>
-    <div id="courbe-zone" class="zone"></div>
-  </section>
-
-  <section class="session" aria-label="Session">
-    <h2 id="session-titre">Cette session</h2>
-    <dl id="session"></dl>
-  </section>
+<main id="session" class="session" hidden>
+  <section class="s-chiffres"><h2 id="session-titre">Cette session</h2><dl id="s-mesures"></dl></section>
+  <section id="courbe" class="courbe" aria-labelledby="courbe-titre"><h2 id="courbe-titre">Temps de jeu, 14 derniers jours</h2><div id="courbe-zone" class="zone"></div></section>
+  <section class="fil"><h2 id="fil-titre">Journal de la session</h2><ol id="fil"></ol></section>
 </main>
 
 <main id="instruments" class="instruments" hidden></main>
@@ -146,7 +74,55 @@
   <section><h2>Records et plans</h2><dl id="c-records" class="ligne"></dl><p id="c-plans" class="discret"></p></section>
 </main>
 
-<footer id="perf" class="perf" hidden></footer>
+<main id="reglages" class="reglages" hidden>
+  <h1 class="oral">Réglages</h1>
+  <section>
+    <h2>Nombre de touches</h2>
+    <div class="tailles" role="group" aria-label="Nombre de touches">
+      <button type="button" data-taille="15" aria-pressed="false"><span class="grille-15" aria-hidden="true"></span><b>15 touches</b><small>Grandes, faciles à viser</small></button>
+      <button type="button" data-taille="32" aria-pressed="false"><span class="grille-32" aria-hidden="true"></span><b>32 touches</b><small>Tout sous les yeux</small></button>
+    </div>
+    <p class="discret">Toutes les commandes restent accessibles avec 15 touches : «&nbsp;Suite&nbsp;» montre le reste de la page, la première touche change de page. Ce choix vaut pour cet appareil.</p>
+  </section>
+
+  <section>
+    <h2>Installer sur téléphone ou tablette</h2>
+    <div id="i-icone" class="suite" hidden>
+      <p id="i-icone-texte"></p>
+      <p class="rang-boutons"><a id="i-icone-lien" class="appel" href="/i"></a></p>
+    </div>
+    <p id="i-ailleurs" class="discret" hidden>Pour un autre appareil, le QR code s'affiche sur le PC de jeu, au même endroit : <b>Réglages</b>.</p>
+    <div id="i-ferme" class="suite" hidden>
+      <p>Affichez le QR code, visez-le avec l'appareil photo : l'appli se télécharge et se relie à ce PC.</p>
+      <p class="discret">Cela autorise vos autres appareils à se connecter à ce PC. La liaison n'est pas chiffrée : seulement sur votre réseau privé. Si Windows demande d'autoriser l'appli sur le réseau, acceptez.</p>
+      <p><button type="button" id="i-activer" class="appel">Afficher le QR code</button></p>
+    </div>
+    <div id="i-code" class="i-code" hidden>
+      <svg id="i-qr" class="qr" role="img" aria-label="QR code d'installation, à viser avec l'appareil photo"><path id="i-trait"/></svg>
+      <ol class="etapes">
+        <li>Reliez l'appareil au même Wi-Fi que ce PC, puis visez ce carré avec son appareil photo.</li>
+        <li><b>Android</b> : l'appli se télécharge. Ouvrez le fichier, installez, puis touchez <b>Ouvrir dans l'appli</b>.</li>
+        <li><b>iPhone, iPad</b> : dans Safari, <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>.</li>
+        <li>Ensuite, ouvrez l'appli avec son icône : le QR code ne sert plus.</li>
+      </ol>
+    </div>
+    <div id="i-fini" class="suite" hidden><p><b id="i-nom"></b></p><p><button type="button" id="i-autre" class="appel">Installer sur un autre appareil</button></p></div>
+    <p id="i-souci" class="alerte" role="status"></p>
+    <p id="i-pied" class="discret" hidden><span id="i-reste"></span> <a href="appareils.html">Gérer mes appareils</a></p>
+  </section>
+
+  <section>
+    <h2>Mises à jour</h2>
+    <dl class="versions"><div><dt>Version actuelle</dt><dd id="m-version"></dd></div><div id="m-bloc-nouvelle" hidden><dt>Nouvelle version</dt><dd id="m-nouvelle"></dd></div></dl>
+    <p id="m-etat" role="status"></p>
+    <span id="m-rail" class="piste" hidden><i id="m-part"></i></span>
+    <p id="m-boutons" class="rang-boutons" hidden><button type="button" id="m-installer" class="appel">Installer maintenant</button><button type="button" id="m-chercher">Chercher une mise à jour</button></p>
+    <label id="m-reglage" class="interrupteur" hidden><input type="checkbox" id="m-auto" role="switch"><span>Mettre à jour automatiquement</span></label>
+    <p id="m-explication" class="discret"></p>
+  </section>
+</main>
+
+<p id="message" class="message" role="status" hidden></p>
 <div id="bulle" class="bulle" role="status" hidden></div>
 </body>
 </html>

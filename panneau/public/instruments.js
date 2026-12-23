@@ -1,4 +1,4 @@
-// Vue Instruments : les 138 valeurs du module Stream Deck officiel sur une seule page.
+// Vue Instruments : les 138 valeurs du catalogue (champs.js) sur une seule page.
 // Lecture seule. En vol, les grands cadrans montrent le vaisseau ; à pied, le personnage.
 import { poser, creer, forme, nombre, dixieme, altitude, duree, vitesse, niveau, SEUILS, part, MODES, Saut } from './commun.js';
 import { CHAMPS, VOYANTS, AXES, lire, boost } from './champs.js';

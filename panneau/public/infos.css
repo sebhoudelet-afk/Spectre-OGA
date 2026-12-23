@@ -1,78 +1,16 @@
-/* Vue Infos : lisible d'un coup d'œil, en grand sur un second écran
-   comme en petit dans la fenêtre flottante. Les tailles suivent la largeur du tableau. */
-.page-infos { height: auto; }
-.barre { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .5rem 1rem; border-bottom: 1px solid var(--filet); }
-.barre a, .barre button, .aide button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; background: var(--touche); color: var(--legende); border: 1px solid var(--filet); border-radius: 4px; text-decoration: none; }
+/* Mini deck. La taille des touches suit la fenêtre, en CSS seul : la page change de document
+   quand elle passe dans la fenêtre flottante du navigateur. */
+.page-infos { height: 100dvh; display: flex; flex-direction: column; background: var(--fond); color: var(--encre); font: 400 1rem/1.35 var(--police); padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+.barre { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .5rem 1rem; background: #101113; }
+.barre a, .barre button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; font: inherit; color: inherit; background: var(--creux); border: 0; border-radius: .5rem; text-decoration: none; cursor: pointer; }
 .aide { padding: .75rem 1rem; color: var(--discret); }
-#place { flex: 1; container-type: inline-size; width: 100%; max-width: 60rem; margin: 0 auto; }
-.flottant { padding: 0; overflow-y: auto; scrollbar-width: none; }
-.flottant #place { max-width: none; }
-
-.tableau { display: flex; flex-direction: column; gap: .75rem; padding: .75rem; }
-.titre { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; }
-.titre h1 { font-size: 1.0625rem; max-width: 100%; }
-.titre #lieu { max-width: 100%; }
-.alerte { padding: .5rem .75rem; background: var(--platine); border-radius: 4px; color: var(--ambre); }
-
-.vol { display: grid; gap: .625rem; }
-.mesures { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; }
-.mesures dd { font-size: 1.0625rem; white-space: nowrap; }
-.tableau .jauges { flex: none; gap: .3rem; }
-
-.saut { padding: .625rem .75rem; background: var(--platine); border-radius: 4px; }
-.saut-ligne { display: flex; flex-wrap: wrap; gap: 0 .5rem; }
-.saut-arrivee { font-size: 1.75rem; line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
-.saut-detail { color: var(--discret); font-size: .875rem; font-variant-numeric: tabular-nums; }
-.saut-arrivee:empty, .saut-detail:empty, .saut-ligne span:empty { display: none; }
-
-/* Une case par besoin vital ; elle se remplit de couleur quand il faut agir */
-.vitaux { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
-.vitaux:empty { display: none; }
-.vital { padding: .5rem .75rem .625rem; background: var(--platine); border-radius: 4px; }
-.vital .tete { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; color: var(--discret); font-size: .9375rem; }
-.vital .valeur { display: block; font-size: 1.875rem; line-height: 1.15; font-weight: 600; font-variant-numeric: tabular-nums; }
-.vital .piste { display: block; margin-top: .25rem; }
-.vital .piste i { transition: none; }
-.vital[data-niveau="bas"] { background: var(--ambre); color: #1b1300; }
-.vital[data-niveau="critique"] { background: var(--rouge); color: #240400; }
-.vital:not([data-niveau="normal"]) .tete { color: inherit; font-weight: 600; }
-.vital:not([data-niveau="normal"]) .piste { background: rgb(0 0 0 / .25); }
-.vital:not([data-niveau="normal"]) .piste i { background: currentColor; }
-
-/* Aux commandes, le vol passe devant et les besoins vitaux se tassent */
-.tableau[data-vue="vaisseau"] .vital { padding: .375rem .625rem .5rem; }
-.tableau[data-vue="vaisseau"] .valeur { font-size: 1.25rem; }
-
-.milieu { display: grid; grid-template-columns: repeat(3, 1fr); }
-.tableau .jauge { grid-template-columns: 6.25rem 1fr 3rem; }
-
-/* Petite fenêtre : tout doit tenir sans défiler, besoins vitaux compris */
-@container (max-width: 30rem) {
-  .tableau { gap: .5rem; }
-  #vitesse { font-size: 3rem; }
-  .saut { padding: .375rem .625rem .5rem; }
-  .saut-arrivee { font-size: 1.375rem; }
-  .tableau[data-vue="vaisseau"] .vitaux { grid-template-columns: repeat(4, 1fr); gap: .25rem; }
-  .tableau[data-vue="vaisseau"] .vital { padding: .25rem .375rem .375rem; }
-  .tableau[data-vue="vaisseau"] .tete { font-size: .8125rem; }
-  .tableau[data-vue="vaisseau"] .tete span + span { display: none; }
-  .tableau[data-vue="vaisseau"] .valeur { font-size: 1.0625rem; }
-}
-@container (min-width: 40rem) {
-  .tableau { gap: 1.25rem; padding: 1.25rem; }
-  .titre h1 { font-size: 1.5rem; }
-  .titre #lieu { font-size: 1.125rem; }
-  .vitaux { grid-template-columns: repeat(4, 1fr); gap: .75rem; }
-  .vital .valeur { font-size: 3rem; }
-  .tableau[data-vue="vaisseau"] .valeur { font-size: 2rem; }
-  #vitesse { font-size: 7rem; }
-  .unite, .mode { font-size: 1.75rem; }
-  .mesures dt { font-size: 1rem; }
-  .mesures dd { font-size: 1.75rem; }
-  .milieu { grid-template-columns: repeat(5, auto); }
-  .tableau .jauge { grid-template-columns: 9rem 1fr 4.5rem; font-size: 1.25rem; }
-  .jauge .piste { height: 14px; }
-  .saut { padding: 1rem 1.25rem; font-size: 1.25rem; }
-  .saut-arrivee { font-size: 3rem; }
-  .saut-detail { font-size: 1.125rem; }
-}
+#place { flex: 1; min-height: 0; container-type: size; }
+.flottant { padding: 0; height: 100vh; margin: 0; overflow: hidden; } .flottant .barre, .flottant .aide { display: none; }
+.tableau { --c: 3; --l: 4; --t: min((100cqw - 1rem) / (var(--c) * 1.07 - .07), (100cqh - 2.75rem) / (var(--l) * 1.07 - .07)); height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.titre { width: 100%; display: flex; align-items: center; gap: .5rem; height: 1.75rem; padding: 0 .625rem; white-space: nowrap; font-size: .8125rem; }
+.titre img { height: 1.125rem; border-radius: 50%; } .titre h1 { flex: 1; font-size: inherit; font-weight: 600; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; } .titre p { color: var(--discret); overflow: hidden; text-overflow: ellipsis; }
+.touches { margin: auto; display: grid; grid-template-columns: repeat(var(--c), var(--t)); gap: calc(var(--t) * .07); }
+.alerte { position: absolute; z-index: 3; inset: auto .5rem .5rem; padding: .5rem .75rem; background: #0b0e13; border: 1px solid var(--ambre); border-radius: .5rem; color: var(--ambre); font-size: .9375rem; }
+@container (min-aspect-ratio: 1/1) { .tableau { --c: 4; --l: 3; } }
+@container (min-aspect-ratio: 2/1) { .tableau { --c: 6; --l: 2; } }
+@container (min-aspect-ratio: 6/1) { .tableau { --c: 12; --l: 1; } }

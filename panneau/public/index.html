@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#171a19">
+<meta name="theme-color" content="#0a0b0d">
 <title>Spectre ORGA</title>
 <link rel="icon" href="icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone-180.png">
@@ -12,64 +12,33 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Spectre ORGA">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="bord.css">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header class="bandeau">
-  <div class="identite">
-    <h1 id="vaisseau">Spectre ORGA</h1>
-    <p id="lieu"></p>
-  </div>
-  <dl class="resume">
-    <div><dt>Solde</dt><dd id="solde">—</dd></div>
-    <div id="bloc-crime" hidden><dt>CrimeStat</dt><dd id="crime">0</dd></div>
-  </dl>
-  <a class="liaison" href="bord.html" target="bord">Tableau de bord</a>
-  <a class="liaison" href="infos.html" target="infos">Infos en jeu</a>
-  <a id="appareils" class="liaison" href="appareils.html" hidden>Mes appareils</a>
-  <button type="button" id="liaison" class="liaison" data-etat="hors-ligne"><span class="voyant" aria-hidden="true"></span><span id="liaison-texte">Connexion</span></button>
+<header class="haut">
+  <p class="joueur"><img src="icone.svg" alt=""><strong id="vaisseau">Spectre ORGA</strong><button type="button" id="liaison" data-etat="connexion"><i></i><span id="liaison-texte">Connexion</span></button></p>
+  <nav class="vues" aria-label="Vues">
+    <a href="bord.html#vue-deck">Deck</a>
+    <a href="bord.html#vue-session">Session</a>
+    <a href="bord.html#vue-instruments">Instruments</a>
+    <a href="bord.html#vue-carriere">Carrière</a>
+    <a href="./" aria-current="page">Touches</a>
+    <a href="bord.html#vue-reglages">Réglages</a>
+  </nav>
+  <a id="appareils" href="appareils.html" hidden>Mes appareils</a>
 </header>
-<nav class="barre-bas" aria-label="Pages"><a href="bord.html#vue-direct">En direct</a><a href="bord.html#vue-instruments">Instruments</a><a href="bord.html#vue-carriere">Carrière</a><a href="./" aria-current="page">Commandes</a></nav>
+<p id="avis" class="avis" role="status" hidden></p>
+
+<main class="toutes grain">
+  <h1 class="oral">Toutes les touches</h1>
+  <div id="onglets" class="onglets" role="tablist" aria-label="Pages de touches"></div>
+  <div id="pages"></div>
+</main>
 
 <p id="message" class="message" role="status" hidden></p>
-
-<main>
-  <section class="instruments" aria-label="Instruments">
-    <div class="vitesse">
-      <output id="vitesse">—</output><span class="unite" id="vitesse-unite">km/h</span>
-      <span id="mode" class="mode"></span>
-    </div>
-    <dl class="cadrans">
-      <div><dt>Sol</dt><dd id="sol">—</dd></div>
-      <div><dt>Altitude</dt><dd id="altitude">—</dd></div>
-      <div><dt>Vario</dt><dd id="vario">—</dd></div>
-      <div><dt>Cap</dt><dd id="cap">—</dd></div>
-      <div><dt>G</dt><dd id="g">—</dd></div>
-    </dl>
-    <ul id="alarmes" class="alarmes" aria-label="Voyants"></ul>
-    <div class="reserves">
-      <div id="jauges-vaisseau" class="jauges"></div>
-      <div id="boucliers" class="boucliers" role="img" aria-label="Boucliers" hidden></div>
-    </div>
-    <div id="quantum" class="quantum" hidden>
-      <p><strong id="q-etat"></strong> <span id="q-cible"></span></p>
-      <p id="q-detail"></p>
-      <progress id="q-barre" max="1" value="0" aria-label="Progression quantum"></progress>
-    </div>
-    <div id="jauges-pilote" class="jauges"></div>
-    <div id="contrat" class="contrat" hidden>
-      <p id="c-titre"></p>
-      <p id="c-objectif"></p>
-    </div>
-    <ul id="armes" class="armes" aria-label="Armes" hidden></ul>
-  </section>
-
-  <section class="commandes" aria-label="Commandes">
-    <div id="onglets" class="onglets" role="tablist" aria-label="Pages de commandes"></div>
-    <div id="pages"></div>
-  </section>
-</main>
 
 <dialog id="reglages">
   <form method="dialog">
@@ -89,6 +58,5 @@
     </div>
   </form>
 </dialog>
-
 </body>
 </html>

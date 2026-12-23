@@ -50,7 +50,8 @@ jobs:
       - name: Installer et ouvrir l'appli
         env: { WEBKIT_DISABLE_DMABUF_RENDERER: "1" }
         run: |
-          sudo apt-get install -y ./applis/bureau/target/release/bundle/deb/*.deb
+          cp applis/bureau/target/release/bundle/deb/*.deb Linux/Spectre-ORGA-0-Linux.deb
+          bash Linux/installer.sh
           mkdir -p ~/.config/fr.spectreorga.app
           echo '{"pc":"localhost:8642"}' > ~/.config/fr.spectreorga.app/reglages.json
           # Comme sur un vrai bureau : un bus de session et un gestionnaire de fenêtres.
@@ -62,6 +63,8 @@ jobs:
             curl -sI http://127.0.0.1:8642/a | grep -i x-spectre-orga
             pkill -x spectre-orga; pkill -x node || true'
           test "$(stat -c %s capture-linux.png)" -gt 20000  # une image vide ne pèse que quelques centaines d'octets
+          bash Linux/installer.sh --retirer
+          test ! -e /usr/bin/spectre-orga
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -71,3 +74,47 @@ jobs:
             applis/bureau/target/release/bundle/appimage/*.AppImage
             applis/bureau/target/release/bundle/deb/*.deb
             capture-linux.png
+  # Même script sur des distributions sans apt : il installe dans le dossier personnel.
+  autres-linux:
+    needs: linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: "fedora:latest", outils: "dnf install -y sudo xorg-x11-server-Xvfb dbus-daemon procps-ng curl tar gzip" }
+          - { image: "archlinux:latest", outils: "pacman -Syu --noconfirm sudo xorg-server-xvfb dbus procps-ng curl tar gzip" }
+          - { image: "opensuse/tumbleweed:latest", outils: "zypper --non-interactive install sudo xorg-x11-server-Xvfb dbus-1-daemon procps curl tar gzip findutils" }
+    container: "${{ matrix.image }}"
+    steps:
+      - run: "${{ matrix.outils }}"
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: linux, path: recu }
+      - name: Installer, ouvrir et retirer l'appli, en simple utilisateur
+        run: |
+          useradd -m joueur
+          echo 'joueur ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/joueur
+          cp -r Linux /home/joueur/
+          find recu -name '*.deb' -exec cp {} /home/joueur/Linux/Spectre-ORGA-0-Linux.deb \;
+          chown -R joueur /home/joueur
+          cat > /tmp/essai.sh <<'FIN'
+          set -e
+          cd ~
+          bash Linux/installer.sh
+          cat .local/share/applications/spectre-orga.desktop
+          mkdir -p .config/fr.spectreorga.app
+          echo '{"pc":"localhost:8642"}' > .config/fr.spectreorga.app/reglages.json
+          Xvfb :9 -screen 0 1600x900x24 & sleep 2
+          export DISPLAY=:9 WEBKIT_DISABLE_DMABUF_RENDERER=1
+          dbus-run-session -- .local/share/spectre-orga/spectre-orga & sleep 20
+          pgrep -x spectre-orga
+          curl -sI http://127.0.0.1:8642/a | grep -i x-spectre-orga
+          bash Linux/installer.sh --retirer
+          sleep 2
+          test ! -e .local/share/spectre-orga
+          test -e .local/share/fr.spectreorga.app
+          ! curl -sI http://127.0.0.1:8642/a
+          FIN
+          sudo -u joueur -H bash /tmp/essai.sh

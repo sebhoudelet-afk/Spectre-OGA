@@ -1,4 +1,4 @@
-// Toutes les valeurs que le module Stream Deck officiel de CIG (StarDeck) sait afficher,
+// Toutes les valeurs que l'appli sait afficher,
 // lues au même endroit, dans les mêmes unités et avec les mêmes seuils d'alerte.
 // Référence : crates/sc-field-catalog/fields.toml du SDK Star Citizen 5.0.
 // Règle du module : une valeur que le jeu n'envoie pas s'affiche « — », jamais 0.

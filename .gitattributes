@@ -1,0 +1,3 @@
+# Un script Linux ne marche pas avec les fins de ligne de Windows.
+*.sh text eol=lf
+Linux/LISEZMOI.txt text eol=lf

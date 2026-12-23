@@ -37,7 +37,7 @@ export const duree = (s) => { s = Math.max(0, Math.round(s)); const h = Math.flo
 export const vitesse = (v) => (v >= 1e7 ? [nombre(v / 1e6), 'Mm/s'] : v >= 1e5 ? [nombre(v / 1e3), 'km/s'] : [nombre(v * 3.6), 'km/h']);
 // Loin de tout sol, le jeu peut envoyer un nombre démesuré au lieu de rien.
 export const altitude = (v) => (Math.abs(v) < 1e6 ? metres(v) : '—');
-// Seuils d'alerte [bas, critique], repris du module Stream Deck officiel quand il en a.
+// Seuils d'alerte [bas, critique], repris du SDK officiel quand il en a.
 export const SEUILS = { corps: [0.5, 0.25], carburant: [0.5, 0.2] };
 export const niveau = (r, [bas, critique] = [0.35, 0.15]) => (r <= critique ? 'critique' : r <= bas ? 'bas' : 'normal');
 // Un vaisseau a souvent plusieurs lanceurs du même type.

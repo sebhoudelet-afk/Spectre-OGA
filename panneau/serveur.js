@@ -12,14 +12,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const { LienJeu } = require('./lib/jeu');
-const { Acces, SENSIBLES, adressesLocales, estLocal } = require('./lib/securite');
+const { Acces, SENSIBLES, adressesLocales, estLocal, jetonDe } = require('./lib/securite');
 const { Reseau } = require('./lib/reseau');
 const { qrSvg } = require('./lib/qr');
 const { dossierJeu } = require('./lib/dossier');
 const { Journaux } = require('./lib/journaux');
 const { Suivi } = require('./lib/suivi');
+const { MiseAJour } = require('./lib/miseajour');
+const { version: VERSION, apk: APK, depot: DEPOT } = require('./version.json');
 
-const VERSION = '1.0.0';
 const PUBLIC = path.join(__dirname, 'public');
 const DONNEES = process.env.PANNEAU_DONNEES || __dirname;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json; charset=utf-8', '.apk': 'application/vnd.android.package-archive' };
@@ -27,11 +28,14 @@ const ENVOI_MS = 100; // 10 rafraîchissements par seconde vers l'écran
 
 const phraseValide = (p) => typeof p === 'string' && /^[\x21-\x7e]([\x20-\x7e]{0,126}[\x21-\x7e])?$/.test(p);
 
+// Un an : l'appareil associé n'a plus besoin de code.
+const retenu = (jeton) => ({ 'set-cookie': `panneau=${jeton}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000` });
+
 function lireConfig(fichier) {
   try { return JSON.parse(fs.readFileSync(fichier, 'utf8')); } catch { return {}; }
 }
 
-function creerPanneau({ urlJeu, phrase = '', reseau = false, demo = false, fichierConfig = null, fichierAppareils = null, delais, journaux = null, suivi = new Suivi(), surVide = null } = {}) {
+function creerPanneau({ urlJeu, phrase = '', reseau = false, demo = false, fichierConfig = null, fichierAppareils = null, delais, journaux = null, suivi = new Suivi(), surVide = null, maj = null, delaiMaj = 60000 } = {}) {
   const lien = new LienJeu({ url: urlJeu, phrase, delais });
   const acces = new Acces({ reseau, fichier: fichierAppareils });
   const partage = new Reseau({ creerServeur: () => nouveauServeur() });
@@ -51,6 +55,8 @@ function creerPanneau({ urlJeu, phrase = '', reseau = false, demo = false, fichi
     for (const c of clients.keys()) c.write(bloc);
   };
   const etatLien = () => ({ lien: lien.etat, demo });
+  const etatMaj = () => ({ ...(maj?.resume() ?? { version: VERSION, etat: 'demo', auto: false, installable: false }), apk: APK });
+  maj?.on('etat', () => diffuser('maj', etatMaj()));
   const listeActions = () => ({
     erreur: lien.actionsErreur,
     actions: lien.actions.map((a) => ({ nom: a.action_name, categorie: a.category, maintien: a.holdable, sensible: SENSIBLES.has(a.action_name) })),
@@ -82,7 +88,8 @@ function creerPanneau({ urlJeu, phrase = '', reseau = false, demo = false, fichi
   const seconde = setInterval(() => {
     if (derniere && clients.size) diffuser('suivi', suivi.etat());
     if (clients.size) videDepuis = Date.now();
-    else if (surVide && Date.now() - videDepuis > 10 * 60000) surVide();
+    // Une mise à jour prête n'attend qu'une minute sans personne, le jeu fermé.
+    else if (surVide && Date.now() - videDepuis > (maj?.etat === 'prete' && maj.auto && lien.etat !== 'connecte' ? delaiMaj : 10 * 60000)) { videDepuis = Infinity; Promise.resolve(maj?.installer({ relancer: false, seul: true })).catch(() => {}).then(surVide); }
   }, 1000);
 
   const retenir = (reglage) => { if (fichierConfig) fs.writeFileSync(fichierConfig, JSON.stringify({ ...lireConfig(fichierConfig), ...reglage }, null, 2)); };
@@ -97,9 +104,10 @@ function creerPanneau({ urlJeu, phrase = '', reseau = false, demo = false, fichi
 
   function etatAppareils() {
     const code = acces.reseau && acces.code && Date.now() < acces.expire ? acces.code : null, adresses = [...partage.ecoutes.keys()];
+    const qr = (page) => (code && adresses.length ? qrSvg(`http://${adresses[0]}:${port}/${page}#${code}`) : null);
     return {
       reseau: acces.reseau, code, reste: code && acces.expire !== Infinity ? acces.expire - Date.now() : null, souci: partage.souci,
-      adresses: adresses.map((ip) => `http://${ip}:${port}`), qr: code && adresses.length ? qrSvg(`http://${adresses[0]}:${port}/a#${code}`) : null,
+      adresses: adresses.map((ip) => `http://${ip}:${port}`), qr: qr('a'), installer: qr('i'),
       appareils: acces.appareils.map(({ id, nom, depuis }) => ({ id, nom, depuis, ouvert: [...clients.values()].includes(id) })),
     };
   }
@@ -127,18 +135,27 @@ function creerPanneau({ urlJeu, phrase = '', reseau = false, demo = false, fichi
     const chemin = new URL(req.url, 'http://x').pathname;
 
     if (['GET', 'HEAD'].includes(req.method) && !chemin.startsWith('/api/')) {
-      const nom = { '/': 'index.html', '/a': 'associer.html' }[chemin] ?? path.basename(chemin); // /a : adresse courte du QR code
+      // L'appli Android vient de GitHub quand elle y est publique, sinon du PC : c'est le même fichier.
+      if (chemin === '/telecharger') { res.writeHead(302, { location: maj?.android ?? '/spectre-orga.apk', 'cache-control': 'no-store' }); return res.end(); }
+      const nom = { '/': 'index.html', '/a': 'associer.html', '/i': 'associer.html' }[chemin] ?? path.basename(chemin); // adresses courtes des QR codes : /a associe, /i installe
       const fichier = path.join(PUBLIC, nom);
       const type = TYPES[path.extname(nom)];
       if (!type || chemin.split('/').length > 2 || !fs.existsSync(fichier)) return repondre(res, 404, { erreur: 'Introuvable' });
-      res.writeHead(200, { 'content-type': type, 'cache-control': 'no-cache' });
+      res.writeHead(200, { 'content-type': type, 'cache-control': 'no-cache', ...(nom.endsWith('.apk') ? { 'content-length': fs.statSync(fichier).size, 'content-disposition': `attachment; filename="Spectre-ORGA-${APK}-Android.apk"` } : {}) });
       return req.method === 'HEAD' ? res.end() : fs.createReadStream(fichier).pipe(res);
     }
 
     if (req.method === 'POST' && chemin === '/api/appairer') {
       const jeton = acces.appairer((await lireJson(req)).code ?? '', req.headers['user-agent']);
       if (!jeton) return repondre(res, 403, { erreur: 'Code refusé : vérifiez-le sur le PC, il change toutes les 10 minutes. Après 5 erreurs, attendez une minute.' });
-      return repondre(res, 200, { ok: true }, { 'set-cookie': `panneau=${jeton}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000` });
+      return repondre(res, 200, { ok: true }, retenu(jeton));
+    }
+
+    // Sur iPhone et iPad, l'appli de l'écran d'accueil ne partage pas la mémoire de Safari : son icône entre avec la clé de l'appareil.
+    if (req.method === 'POST' && chemin === '/api/entrer') {
+      const { cle } = await lireJson(req);
+      if (!acces.reseau || !acces.parJeton(cle)) return repondre(res, 403, { erreur: 'Cet appareil n’est plus associé.' });
+      return repondre(res, 200, { ok: true }, retenu(cle));
     }
 
     if (!acces.autorise(req)) return repondre(res, 401, { erreur: 'Code requis' });
@@ -146,6 +163,7 @@ function creerPanneau({ urlJeu, phrase = '', reseau = false, demo = false, fichi
     if (req.method === 'GET' && chemin === '/api/flux') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive' });
       res.write(`retry: 1500\nevent: lien\ndata: ${JSON.stringify({ ...etatLien(), local: estLocal(req.socket.remoteAddress) })}\n\n`);
+      res.write(`event: maj\ndata: ${JSON.stringify(etatMaj())}\n\n`);
       res.write(`event: actions\ndata: ${JSON.stringify(listeActions())}\n\n`);
       res.write(`event: suivi\ndata: ${JSON.stringify(suivi.etat())}\n\n`);
       res.write(`event: carriere\ndata: ${JSON.stringify(avisCarriere())}\n\n`);
@@ -155,6 +173,11 @@ function creerPanneau({ urlJeu, phrase = '', reseau = false, demo = false, fichi
     }
 
     if (req.method === 'GET' && chemin === '/api/moi') return repondre(res, 200, { ok: true });
+    // Clé à mettre dans l'icône : le jeton de cet appareil, que « Retirer » annule donc aussi.
+    if (req.method === 'POST' && chemin === '/api/icone') {
+      await lireJson(req);
+      return acces.appareil(req) ? repondre(res, 200, { cle: jetonDe(req) }) : repondre(res, 400, { erreur: 'Inutile sur ce PC.' });
+    }
     if (req.method === 'GET' && chemin === '/api/carriere') return repondre(res, 200, etatCarriere());
 
     if (req.method === 'POST' && chemin === '/api/action') {
@@ -177,6 +200,20 @@ function creerPanneau({ urlJeu, phrase = '', reseau = false, demo = false, fichi
         if (chemin === '/api/oublier' && acces.oublier(String(corps.id))) for (const [c, id] of clients) if (id === corps.id) c.end();
       } else if (chemin !== '/api/appareils') return repondre(res, 405, { erreur: 'Requête refusée' });
       return repondre(res, 200, etatAppareils());
+    }
+
+    if (req.method === 'POST' && chemin === '/api/maj') {
+      if (!estLocal(req.socket.remoteAddress)) return repondre(res, 403, { erreur: 'Les mises à jour se règlent depuis le PC de jeu.' });
+      const corps = await lireJson(req);
+      if (!maj) return repondre(res, 400, { erreur: 'Pas de mise à jour en mode démo.' });
+      if (typeof corps.auto === 'boolean') { retenir({ majAuto: corps.auto }); maj.regler(corps.auto); }
+      if (corps.chercher === true) maj.chercher();
+      if (corps.installer === true) {
+        if (!maj.installable) return repondre(res, 400, { erreur: 'Cette copie ne se met pas à jour toute seule.' });
+        if (!await maj.installer({ relancer: true })) return repondre(res, 400, { erreur: 'La mise à jour n’a pas pu démarrer. Réessayez dans un moment.' });
+        if (surVide) setTimeout(surVide, 1500); // le temps que les pages l'affichent
+      }
+      return repondre(res, 200, etatMaj());
     }
 
     // Sans fenêtre à fermer, le serveur discret cède la place quand on le lui demande depuis ce PC.
@@ -210,14 +247,14 @@ function creerPanneau({ urlJeu, phrase = '', reseau = false, demo = false, fichi
       await new Promise((ok, ko) => { serveur.once('error', ko); serveur.listen(voulu, '127.0.0.1', () => { serveur.off('error', ko); ok(); }); });
       port = serveur.address().port;
       if (reseau) await partager(true);
-      lien.demarrer(); journaux?.demarrer();
+      lien.demarrer(); journaux?.demarrer(); maj?.demarrer();
       return port;
     },
     fermer: async () => {
       await partage.fermer();
       clearInterval(minuterie);
       clearInterval(seconde);
-      journaux?.arreter();
+      journaux?.arreter(); maj?.arreter();
       suivi.enregistrer();
       lien.arreter();
       for (const c of clients.keys()) c.end();
@@ -253,6 +290,12 @@ async function principal() {
   const port = Number(process.argv.find((x) => x.startsWith('--port='))?.slice(7)) || 8642;
   const occupe = `Le panneau tourne déjà : http://localhost:${port}\nFermez son autre fenêtre avant de changer de mode.`;
   if (await dejaLance(port) && !await remplacer(port)) { console.error(occupe); process.exit(1); }
+  // Copie posée par l'installateur Windows : elle seule sait se remplacer.
+  const discret = args.has('--discret'), installee = discret && process.platform === 'win32' && fs.existsSync(path.join(__dirname, '..', 'Désinstaller.exe'));
+  const maj = demo ? null : new MiseAJour({ version: VERSION, depot: DEPOT, dossier: donnee('miseajour'), installable: installee, auto: config.majAuto !== false });
+  // Version téléchargée la dernière fois, PC éteint avant de l'installer : on la pose maintenant, avant d'afficher quoi que ce soit.
+  if (await maj?.installer({ relancer: true, seul: true })) { setTimeout(() => process.exit(0), 20000); return; } // l'installateur ferme l'appli puis la rouvre
+  maj?.nettoyer();
   let urlJeu = `http://127.0.0.1:${config.portJeu || 2942}`;
   let phrase = config.phrase || '';
   let journaux = null;
@@ -269,7 +312,7 @@ async function principal() {
   const suivi = new Suivi({ fichier: demo ? null : donnee('suivi.local.json') });
   const quitter = () => { suivi.enregistrer(); process.exit(0); };
   for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) process.on(s, quitter);
-  const panneau = creerPanneau({ urlJeu, phrase, reseau: reseau || (config.reseau === true && !demo), demo, fichierConfig: demo ? null : fichierConfig, fichierAppareils: demo ? null : donnee('appareils.local.json'), journaux, suivi, surVide: args.has('--discret') ? quitter : null });
+  const panneau = creerPanneau({ urlJeu, phrase, reseau: reseau || (config.reseau === true && !demo), demo, fichierConfig: demo ? null : fichierConfig, fichierAppareils: demo ? null : donnee('appareils.local.json'), journaux, suivi, surVide: discret ? quitter : null, maj });
   if (!reseau) panneau.acces.fermerCode(); // les appareils déjà associés entrent ; un nouveau demande un code depuis ce PC
   try {
     await panneau.ecouter(port);

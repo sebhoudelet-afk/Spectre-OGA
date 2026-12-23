@@ -8,13 +8,13 @@ const fs = require('node:fs'), path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const ICI = __dirname, RACINE = path.join(ICI, '..'), SORTIE = path.join(ICI, 'sortie');
-const VERSION = JSON.parse(fs.readFileSync(path.join(ICI, 'bureau/tauri.conf.json'), 'utf8')).version;
+const VERSION = require('../panneau/version.json').version;
 
 // Uniquement les fichiers du programme : jamais la phrase secrète, les appareils ni l'historique du joueur.
 function copierServeur(vers) {
   fs.rmSync(vers, { recursive: true, force: true });
   const panneau = path.join(RACINE, 'panneau');
-  for (const f of ['serveur.js', 'simulateur.js', 'lib', 'public']) fs.cpSync(path.join(panneau, f), path.join(vers, 'panneau', f), { recursive: true });
+  for (const f of ['serveur.js', 'simulateur.js', 'version.json', 'lib', 'public']) fs.cpSync(path.join(panneau, f), path.join(vers, 'panneau', f), { recursive: true });
   const intrus = fs.readdirSync(vers, { recursive: true }).filter((f) => /local\.json|\.log$|\.keystore|mot-de-passe|\.fenetre/.test(f));
   if (intrus.length) throw new Error(`Fichier personnel dans le paquet : ${intrus}`);
   for (const f of ['LICENCE-SDK-STAR-CITIZEN.txt', 'README.md']) fs.copyFileSync(path.join(RACINE, f), path.join(vers, f));
@@ -37,6 +37,7 @@ function windows() {
   const installateur = path.join(SORTIE, `Spectre-ORGA-${VERSION}-Windows.exe`);
   execFileSync(nsis, ['/V2', '/INPUTCHARSET', 'UTF8', `/DVERSION=${VERSION}`, `/DSORTIE=${installateur}`, `/DCONTENU=${contenu}`, `/DICONE=${path.join(ICI, 'bureau/icons/icon.ico')}`, path.join(ICI, 'bureau/installateur.nsi')], { stdio: 'inherit' });
   fs.rmSync(contenu, { recursive: true });
+  if (require('../panneau/version.json').apk !== VERSION) throw new Error('Appli Android en retard : lancez d\'abord node applis/android/construire.js');
   const apk = path.join(RACINE, 'panneau/public/spectre-orga.apk');
   if (fs.existsSync(apk)) fs.copyFileSync(apk, path.join(SORTIE, `Spectre-ORGA-${VERSION}-Android.apk`));
   for (const f of fs.readdirSync(SORTIE)) console.log(`${(fs.statSync(path.join(SORTIE, f)).size / 1048576).toFixed(1)} Mo  ${f}`);

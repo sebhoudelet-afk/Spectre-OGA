@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d1114">
-<!-- Pas de manifeste ici : sur iPhone, l'icône doit rouvrir cette adresse avec son code. -->
+<meta name="theme-color" content="#0a0b0d">
+<!-- Pas de manifeste ici : sur iPhone et iPad, l'icône doit rouvrir cette adresse avec sa clé. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Spectre ORGA">
@@ -19,14 +19,16 @@
   <img class="logo" src="logo-orga.png" alt="Logo Spectre, Resource and Piracy">
 
   <section id="ios" hidden>
-    <h1>Installer sur votre <span id="appareil">iPhone</span></h1>
-    <ol>
-      <li>Dans Safari, touchez <b>Partager</b> <svg class="partage" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.500 12 2.500l4 4M7 10H5v11h14V10h-2"/></svg>.</li>
-      <li>Choisissez <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li>
-      <li>Ouvrez <b>Spectre ORGA</b> depuis l'écran d'accueil : l'appli s'associe toute seule.</li>
+    <h1>Dernière étape : l'icône</h1>
+    <p id="ios-texte">Votre <span id="appareil">iPhone</span> est associé, il n'a plus besoin du QR code. Posez l'icône pour ouvrir le deck en un appui :</p>
+    <ol id="ios-pas">
+      <li>Touchez <b>Partager</b> <svg class="partage" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.500 12 2.500l4 4M7 10H5v11h14V10h-2"/></svg>, près de l'adresse. S'il est caché, ouvrez d'abord le menu à trois points.</li>
+      <li>Faites défiler la liste, choisissez <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li>
+      <li>Ouvrez <b>Spectre ORGA</b> avec cette icône, maintenant et les prochaines fois.</li>
     </ol>
-    <p class="discret">Faites-le dans les 10 minutes, tant que le code affiché sur le PC est valable.</p>
-    <div class="boutons"><button type="button" id="sans-installer">Continuer sans installer</button></div>
+    <p id="ios-souci" class="erreur" role="alert"></p>
+    <p class="discret">Cette page est propre à votre appareil : ne l'envoyez à personne.</p>
+    <div class="boutons"><a class="bouton" href="bord.html">Continuer sans l'icône</a></div>
   </section>
 
   <section id="saisie" hidden>

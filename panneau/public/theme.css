@@ -1,0 +1,152 @@
+/* Apparence commune : un deck de touches à écran.
+   Boîtier sombre, touches noires à écran, bande tactile.
+   Couleurs des touches : bleu = commande ou jauge, menthe = normal, vert = allumé, ambre = attention,
+   rouge = alarme ou danger, violet = quantum et métiers. */
+:root {
+  color-scheme: dark;
+  --fond: #0a0b0d; --boitier: #1c1d20; --bloc: #07090d; --creux: #17212f; --filet: #2b3647;
+  --encre: #f3f7ff; --discret: #9fb6d6;
+  --bleu: #5fb2ff; --menthe: #4fe0a6; --vert: #6be85a; --ambre: #f5b63f; --violet: #ab90ff; --rouge: #ff5a55; --serie: #5fb2ff;
+  --police: Bahnschrift, "DIN Alternate", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+ul, ol { padding: 0; list-style: none; }
+:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
+.grain { background-color: var(--boitier); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.22'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.16'/%3E%3C/svg%3E"); }
+
+/* ---------- Une touche : --t est la longueur de son côté ---------- */
+.tc { position: relative; flex: none; width: var(--t); height: var(--t); padding: 0; border: 0; border-radius: calc(var(--t) * .18); overflow: hidden; background: #020305; color: var(--encre); text-align: center;
+  font: 600 calc(var(--t) * .13)/1 var(--police); font-stretch: 84%; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
+  box-shadow: inset 0 0 0 calc(var(--t) * .016) #2c2e33, inset 0 calc(var(--t) * .035) calc(var(--t) * .03) rgb(255 255 255 / .09), 0 calc(var(--t) * .015) calc(var(--t) * .04) #000, 0 0 0 calc(var(--t) * .012) #0c0d0f; }
+button.tc { cursor: pointer; }
+.tc::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(168deg, rgb(255 255 255 / .07), transparent 34%); pointer-events: none; }
+button.tc:active:not([aria-disabled]) .ecran { transform: scale(.94); }
+button.tc:hover::after { background: linear-gradient(168deg, rgb(255 255 255 / .16), rgb(255 255 255 / .03) 50%); }
+.ecran { position: absolute; inset: calc(var(--t) * .075); border-radius: calc(var(--t) * .12); overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--t) * .04); }
+.ecran > span { white-space: pre; }
+.tc .nom { color: var(--discret); font-size: calc(var(--t) * .125); letter-spacing: .01em; }
+.tc .val { font-weight: 700; font-variant-numeric: tabular-nums; position: relative; }
+.tc .mots { line-height: 1.05; }
+.plein-ecran { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Ton de la touche */
+[data-ton="bleu"] { --ton: var(--bleu); --voile: rgb(60 140 230 / .13); --halo: rgb(95 178 255 / .34); }
+[data-ton="menthe"] { --ton: var(--menthe); --voile: rgb(30 190 130 / .15); --halo: rgb(79 224 166 / .34); }
+[data-ton="ambre"] { --ton: var(--ambre); --voile: rgb(245 170 40 / .2); --halo: rgb(245 182 63 / .4); }
+[data-ton="rouge"] { --ton: var(--rouge); --voile: rgb(255 50 45 / .2); --halo: rgb(255 80 75 / .4); }
+[data-ton="violet"] { --ton: var(--violet); --voile: rgb(140 100 255 / .16); --halo: rgb(171 144 255 / .36); }
+[data-ton="eteint"] { --ton: #5b6675; --voile: transparent; --halo: transparent; }
+
+/* Touches cerclées de lumière : voyants, commandes, modes */
+:is(.tc-voyant, .tc-action, .tc-maitre, .tc-poste, .tc-quantum, .tc-jeu, .tc-pilote, .tc-courbe, .tc-commande) .ecran { border: calc(var(--t) * .021) solid var(--ton); background: linear-gradient(var(--voile), var(--voile)) #04060a; box-shadow: inset 0 0 calc(var(--t) * .13) var(--halo); }
+:is(.tc-voyant, .tc-action, .tc-maitre, .tc-poste, .tc-commande) :is(.gros, .legende) { color: var(--ton); }
+.tc-voyant .gros { text-shadow: 0 0 calc(var(--t) * .1) var(--halo); }
+.tc-voyant[data-ton="ambre"] .ecran, .tc-voyant[data-ton="rouge"] .ecran { background: linear-gradient(var(--voile), var(--voile)), linear-gradient(var(--voile), var(--voile)) #04060a; }
+.picto { width: 50%; height: 50%; color: var(--ton); overflow: visible; }
+.fil { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linejoin: round; stroke-linecap: round; }
+.aplat { fill: currentColor; }
+
+/* Changement de page */
+.tc-page .ecran { background: #020305; }
+.tc-page .ici { position: absolute; top: 9%; right: 9%; color: var(--discret); font-size: calc(var(--t) * .082); } .tc-page .ici::before { content: '◇ '; }
+.tc-page .points { position: absolute; bottom: 9%; left: 14%; display: flex; gap: calc(var(--t) * .028); align-items: center; }
+.points i { width: calc(var(--t) * .022); height: calc(var(--t) * .022); border-radius: 1em; background: #59687d; } .points i.la { width: calc(var(--t) * .1); background: var(--encre); }
+.tc-page[data-allumee] .ecran { background: linear-gradient(#c3e0ff, #8fc6ff); color: #061325; box-shadow: 0 0 calc(var(--t) * .1) rgb(120 185 255 / .55); }
+.tc-page[data-allumee] .ici { color: #1f436b; } .tc-page[data-allumee] .points i { background: #5b86b4; } .tc-page[data-allumee] .points i.la { background: #061325; }
+
+/* Jauges */
+.tc { --jauge: var(--bleu); --reserve: #1a2a40; }
+.tc[data-niveau="bas"] { --jauge: var(--ambre); --reserve: #3a2a0c; } .tc[data-niveau="critique"] { --jauge: var(--rouge); --reserve: #401312; }
+.tc[data-niveau] .val { color: var(--jauge); }
+.rail { width: 84%; height: calc(var(--t) * .085); border-radius: calc(var(--t) * .02); background: var(--reserve); overflow: hidden; }
+.rail i { display: block; height: 100%; background: var(--jauge); transform-origin: left; box-shadow: inset 0 calc(var(--t) * -.02) 0 rgb(0 0 0 / .18); }
+.tc-boost .ecran { align-items: flex-start; padding-left: 8%; } .tc-boost :is(.nom, .val) { width: 62%; text-align: center; }
+.pile { position: absolute; right: 8%; top: 10%; bottom: 10%; width: 17%; display: flex; flex-direction: column; gap: 4%; } .pile i { flex: 1; background: var(--reserve); border-radius: 1px; } .pile i.plein { background: var(--jauge); }
+.tc-courbe { --ton: var(--bleu); --voile: transparent; --halo: rgb(95 178 255 / .22); }
+.coin { position: absolute; top: 8%; font-size: calc(var(--t) * .1); color: var(--discret); } .coin.g { left: 10%; } .coin.d { right: 10%; text-transform: uppercase; }
+.tc-courbe .val { top: -4%; } .trace { position: absolute; left: 0; right: 0; bottom: 6%; width: 100%; height: 26%; overflow: visible; }
+.trace .trait, .trace .fond { fill: none; stroke: var(--bleu); stroke-width: calc(var(--t) * .016); vector-effect: non-scaling-stroke; stroke-linejoin: round; } .trace .aire { fill: var(--bleu); opacity: .18; }
+.tc-pixels .creux { fill: #13263d; } .tc-pixels .eau { fill: #2f7fd0; } .tc-pixels[data-niveau="bas"] .eau { fill: #b9801d; } .tc-pixels[data-niveau="critique"] .eau { fill: #b32a26; }
+.tc-pixels :is(.nom, .val) { position: relative; color: var(--encre); text-shadow: 0 0 calc(var(--t) * .05) #000, 0 0 calc(var(--t) * .025) #000, 0 1px 2px #000; }
+.tc-pixels .nom { margin-top: -12%; }
+.tc-liquide .ecran { background: #1c0405; } .tc-liquide .eau { fill: #96141a; } .tc-liquide .bord { fill: none; stroke: #ff7a72; stroke-width: 1.6; } .tc-liquide svg:not([data-plein]) { display: none; }
+.tc-liquide[data-eau] .ecran { background: #04121f; } .tc-liquide[data-eau] .eau { fill: #1c5f9f; } .tc-liquide[data-eau] .bord { stroke: #8fccff; }
+.tc-liquide[data-eau][data-niveau="bas"] .eau { fill: #8a5d0c; } .tc-liquide[data-eau][data-niveau="bas"] .bord { stroke: var(--ambre); }
+.tc-liquide[data-eau][data-niveau="critique"] .eau { fill: #96141a; } .tc-liquide[data-eau][data-niveau="critique"] .bord { stroke: var(--rouge); }
+.tc-liquide :is(.nom, .val) { position: relative; color: var(--encre); text-shadow: 0 0 calc(var(--t) * .04) rgb(0 0 0 / .8); }
+.cran { fill: var(--reserve); } .cran[data-plein] { fill: var(--jauge); }
+.led { fill: #1c2632; } .led[data-plein][data-zone="vert"] { fill: var(--menthe); } .led[data-plein][data-zone="ambre"] { fill: var(--ambre); } .led[data-plein][data-zone="rouge"] { fill: var(--rouge); }
+.tc-arc .val { margin-top: 12%; } .tc-arc .nom { font-size: calc(var(--t) * .1); }
+.tc-pouls .nom { margin-top: -22%; } .tc-pouls .ekg { height: 34%; } .ekg .trait { stroke: #ff6b66; stroke-width: calc(var(--t) * .022); stroke-dasharray: 34 66; } .ekg .fond { stroke: #46181a; }
+.tc[data-bon] .val { color: var(--menthe); }
+.tc[data-vide] :is(.val, .gros) { color: #5b6675; } .tc[data-vide] .nom { color: #7d8ea7; }
+
+/* Bascules : une lampe et un capuchon en relief */
+.tc-bascule .ecran { gap: 9%; }
+.lampe { width: 38%; height: calc(var(--t) * .042); border-radius: 1em; background: #333c48; }
+.capuchon { display: grid; place-items: center; width: 76%; height: 54%; border-radius: calc(var(--t) * .055); background: linear-gradient(#39475a, #1a2330); color: #dfe8f5; box-shadow: inset 0 calc(var(--t) * .012) 0 rgb(255 255 255 / .16), 0 calc(var(--t) * .025) calc(var(--t) * .05) #000; }
+[data-etat="oui"] .lampe { background: var(--vert); box-shadow: 0 0 calc(var(--t) * .07) rgb(107 232 90 / .75); } [data-etat="oui"] .capuchon { color: var(--vert); }
+[data-etat="mouvement"] .lampe { background: linear-gradient(90deg, #4c3a12 0 25%, var(--ambre) 50%, #4c3a12 75%) 0 0/200% 100%; } [data-etat="mouvement"] .capuchon { color: var(--ambre); }
+.tc-bascule:not([data-etat]) .capuchon, [data-etat="absent"] .capuchon { color: #71809a; background: linear-gradient(#232c38, #131a24); }
+.bande { --t: var(--s); }
+.manque { position: absolute; inset: auto 0 0; padding: 4% 0; background: #131b27; color: #8ea0ba; font-size: calc(var(--t) * .09); }
+
+/* Modes, quantum, jeu, pilote, mission */
+.tc-maitre .nom, .tc-poste .nom { font-size: calc(var(--t) * .11); color: var(--encre); }
+.choix { display: flex; gap: calc(var(--t) * .02); } .choix > * { padding: calc(var(--t) * .02) calc(var(--t) * .03); border-radius: calc(var(--t) * .02); font-size: calc(var(--t) * .085); background: #13233a; color: #7fb4ee; }
+.choix > [data-la] { background: var(--ton); color: #0a0d12; }
+.tc-quantum .etape { color: var(--ton); } .tc-quantum .but { color: var(--ton); min-height: calc(var(--t) * .1); }
+.trajet { width: 82%; color: var(--ton); overflow: visible; } .trajet .fil { stroke-width: 1.7; } .nef { fill: #d9ccff; }
+.tc-jeu img { width: 52%; border-radius: 50%; } .tc-jeu[data-ton="eteint"] img { filter: grayscale(1) brightness(.7); } .tc-jeu .nom { color: var(--ton); }
+.tc-jeu:not([data-vue="embleme"]) img, .tc-jeu[data-vue="embleme"] .gros { display: none; } .tc-jeu .gros { font-variant-numeric: tabular-nums; }
+.ecu { width: 54%; height: 54%; color: var(--ton); } .ecu .aplat { opacity: .24; } .ecu text { fill: var(--encre); font: 700 17px var(--police); }
+.tc-pilote .legende { color: var(--ton); }
+.losanges { display: flex; gap: calc(var(--t) * .07); padding: calc(var(--t) * .02); } .losanges i { width: calc(var(--t) * .08); height: calc(var(--t) * .08); transform: rotate(45deg); border: calc(var(--t) * .016) solid var(--ambre); } .losanges i.fait { background: var(--ambre); }
+.tc-mission .ecran { gap: calc(var(--t) * .018); } .tc-mission .losanges { padding: calc(var(--t) * .03) 0; } .tc-mission .gros { line-height: .9; } .tc-mission .legende { color: var(--discret); font-variant-numeric: tabular-nums; }
+
+/* Commandes : protégées, indisponibles, refusées */
+.tc.sensible .ecran::after { content: ''; position: absolute; inset: auto 0 0; height: calc(var(--t) * .035); background: repeating-linear-gradient(135deg, var(--ambre) 0 calc(var(--t) * .035), #1b1300 0 calc(var(--t) * .07)); opacity: .8; }
+.charge { position: absolute; z-index: 1; inset: auto 0 0; height: calc(var(--t) * .1); background: var(--ambre); transform: scaleX(0); transform-origin: left; }
+.appui .charge { transform: scaleX(1); transition: transform 1s linear; }
+:is(.tc-action, .tc-commande)[aria-disabled] { --ton: #5b6675; --voile: transparent; --halo: transparent; }
+.tc[data-retour="ok"] .ecran { filter: brightness(1.7); }
+.tc[data-retour="refus"]::before { content: ''; position: absolute; z-index: 2; inset: 0; background: rgb(0 0 0 / .72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 7l19 34H5z' fill='%23f5b63f'/%3E%3Cpath d='M24 19v11M24 34v3' stroke='%231b1300' stroke-width='4'/%3E%3C/svg%3E") center/46% no-repeat; }
+.fige .tc .ecran, .fige .seg-corps { opacity: .45; }
+
+/* ---------- Bande tactile : --s est sa hauteur, un écran fait 2 pour 1 ---------- */
+.bande { display: flex; }
+.seg { position: relative; flex: 1 0 calc(var(--s) * 2); height: var(--s); padding: 0; border: 0; background: none; color: var(--encre); text-align: left; cursor: pointer; font: 600 calc(var(--s) * .12)/1 var(--police); font-stretch: 84%; user-select: none; -webkit-user-select: none; touch-action: manipulation; overflow: hidden; }
+.seg::before { content: ''; position: absolute; left: 3%; top: 10%; bottom: 10%; width: 2px; background: #274b75; }
+.seg:hover { background: rgb(95 178 255 / .06); } .seg:focus-visible { outline-offset: -3px; }
+.seg-tete { position: absolute; inset: 9% 4% auto 6.5%; display: flex; justify-content: space-between; align-items: center; gap: 4%; }
+.seg-nom { color: var(--bleu); overflow: hidden; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.puces { display: flex; gap: calc(var(--s) * .025); } .puces > * { padding: calc(var(--s) * .024) calc(var(--s) * .045); border: 1px solid #24476f; border-radius: calc(var(--s) * .03); color: #6fa3dc; font-size: calc(var(--s) * .095); }
+.puces > [data-la] { background: var(--bleu); border-color: var(--bleu); color: #04101f; }
+.seg-corps > * { position: absolute; white-space: nowrap; }
+.seg .g { left: 6.5%; top: 31%; max-width: 90%; overflow: hidden; text-overflow: ellipsis; color: #cfe6ff; font-variant-numeric: tabular-nums; line-height: 1.25; margin-top: -.12em; }
+.seg .p { left: 6.5%; top: 63%; color: #6a8fbd; font-size: calc(var(--s) * .1); } .seg .b { left: 6.5%; top: 76%; max-width: 70%; overflow: hidden; text-overflow: ellipsis; color: var(--ton); font-size: calc(var(--s) * .15); line-height: 1.3; margin-top: -.15em; }
+.seg .d { right: 5%; top: 44%; color: var(--violet); font-size: calc(var(--s) * .15); }
+.seg .ecu { right: 5%; top: 30%; width: calc(var(--s) * .56); height: calc(var(--s) * .56); }
+.seg .trajet { --ton: var(--violet); left: 6%; right: 5%; bottom: 8%; width: 89%; } .seg:not([data-onglet="QT"]) .trajet { display: none; }
+.seg[data-onglet="QT"] .seg-nom { color: var(--violet); }
+.seg .long { left: 6.5%; right: 5%; top: 30%; white-space: normal; line-height: 1.15; font-size: calc(var(--s) * .14); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.seg .c { left: 6.5%; bottom: 9%; font-size: calc(var(--s) * .19); color: #cfe6ff; } .seg .losanges { left: 26%; bottom: 11%; } .seg .r { right: 5%; bottom: 9%; font-size: calc(var(--s) * .19); font-variant-numeric: tabular-nums; }
+.rubans { left: 4%; right: 3%; top: 27%; width: 93%; height: 68%; } .rubans .fil { stroke: var(--bleu); stroke-width: 1.8; }
+.rubans text { fill: var(--encre); font: 700 19px var(--police); font-stretch: 84%; font-variant-numeric: tabular-nums; } .rubans[data-long] .v { font-size: 15px; } .rubans .u { fill: #8fb6e2; font-size: 10px; font-weight: 600; } .rubans .n { fill: #8fb6e2; font-size: 11px; font-weight: 400; }
+.seg .ligne { left: 6.5%; right: 5%; top: 62%; display: flex; justify-content: space-between; gap: 6%; } .seg .ligne + .ligne { top: 80%; } .ligne > .p, .ligne > .v { font-size: calc(var(--s) * .13); color: #6a8fbd; } .ligne > .v { color: var(--encre); font-variant-numeric: tabular-nums; }
+.seg [data-lien]::before { content: '● '; color: var(--ton-lien); } [data-lien="bleu"] { --ton-lien: var(--bleu); } [data-lien="ambre"] { --ton-lien: var(--ambre); } [data-lien="eteint"] { --ton-lien: #5b6675; }
+
+/* Message court, sans jamais décaler les touches ni capter un appui */
+.message { position: fixed; z-index: 6; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem); padding: .75rem 1.125rem; background: #0b0e13; border: 1px solid var(--ambre); border-radius: 8px; color: var(--ambre); pointer-events: none; font: 400 1rem/1.35 var(--police); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-clignote] .ecran { animation: clignoter 1s steps(2, jump-none) infinite; } @keyframes clignoter { from { opacity: 1; } to { opacity: .3; } }
+  [data-pulse] .ecran { animation: pulser 1.2s ease-in-out infinite alternate; } @keyframes pulser { to { opacity: .55; } }
+  [data-etat="mouvement"] .lampe { animation: glisser .8s linear infinite; } @keyframes glisser { from { background-position: 200% 0; } to { background-position: 0 0; } }
+  .ekg .trait { animation: battre 1.6s linear infinite; } @keyframes battre { from { stroke-dashoffset: 34; } to { stroke-dashoffset: -66; } }
+  .tc-liquide g { transition: transform .5s; } .tc-liquide :is(.eau, .bord) { animation: onduler 5s linear infinite; } @keyframes onduler { to { transform: translateX(50px); } }
+  .rail i { transition: transform .15s linear; } .tc .ecran { transition: transform .08s; }
+}
+@media (prefers-reduced-motion: reduce) { .ekg .trait { stroke-dasharray: none; } }

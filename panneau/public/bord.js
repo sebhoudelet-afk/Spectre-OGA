@@ -1,6 +1,10 @@
-// Tableau de bord plein écran : lecture seule, aucune action n'est envoyée au jeu.
-import { poser, creer, forme, nombre as serre, dixieme, metres, altitude, duree, vitesse, niveau, SEUILS, part, leurres, LIENS, MODES, Saut } from './commun.js';
+// Page principale : le deck à touches, la session, les instruments et la carrière.
+import { poser, creer, forme, nombre as serre, dixieme, metres, duree, vitesse, LIENS } from './commun.js';
 import { creerInstruments } from './instruments.js';
+import { creerTouche, creerBande } from './deck.js';
+import { DECKS, pageAuto } from './disposition.js';
+import { Commandes } from './appui.js';
+import { creerReglages } from './reglages.js';
 import { coque, local, installee, associer } from './coque.js';
 
 const el = Object.fromEntries([...document.querySelectorAll('[id]')].map((e) => [e.id, e]));
@@ -8,7 +12,7 @@ const texte = (id, v) => poser(el[id], 'texte', v);
 const visible = (id, v) => poser(el[id], 'hidden', !v);
 
 let lien = 'connexion', trame = null, fige = 0, suivi = null, sessions = [], lecture = { pret: false, lus: 0, total: 0 };
-let vue = null; // vue choisie à la main ; sinon elle suit l'état du jeu
+let vue = 'deck';
 let jours = 0; // période de la carrière, 0 = tout
 
 const JOUR = 864e5;
@@ -30,155 +34,78 @@ function mesures(conteneur, noms) {
   return (valeurs) => valeurs.forEach((v, i) => { poser(cases[i][0], 'hidden', v === null || v === undefined); if (v !== null && v !== undefined) poser(cases[i][1], 'texte', v); });
 }
 
-// ---------- Décor ----------
+// ---------- Deck ----------
 
-let graine = 11;
-const alea = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
-for (let i = 0; i < 130; i++) forme('circle', { cx: Math.round(alea() * 1440), cy: Math.round(alea() * 420), r: (0.5 + alea() * 1.2).toFixed(1), opacity: (0.25 + alea() * 0.7).toFixed(2) }, el.etoiles);
-for (let i = 0; i < 46; i++) { const x = alea() * 1440, y = alea() * 507, l = 60 + alea() * 220; forme('line', { x1: x | 0, y1: y | 0, x2: (x + l) | 0, y2: y | 0, opacity: (0.2 + alea() * 0.8).toFixed(2) }, el.trainees); }
+const commandes = new Commandes(annoncer);
+let finMessage = 0;
+function annoncer(t) { texte('message', t); visible('message', true); clearTimeout(finMessage); finMessage = setTimeout(() => visible('message', false), 4000); }
 
-const ASTRES = [[/pyro/i, 'pyro'], [/levski|nyx|kaboos|delamar|castra/i, 'nyx'], [/hurston|lorville|everus|stanton1|\bHUR/i, 'hurston'], [/crusader|orison|seraphim|grim ?hex|stanton2|\bCRU/i, 'crusader'],
-  [/arccorp|area ?18|baijini|stanton3|\bARC/i, 'arccorp'], [/microtech|babbage|tressler|stanton4|\bMIC/i, 'microtech']];
-const astre = (mots) => ASTRES.find(([r]) => r.test(mots))?.[1] ?? 'espace';
+// Nombre de touches : chaque appareil garde le sien.
+const COLONNES = { 32: [8, 6, 5, 4], 15: [5, 3] }, ORDRE = ['vol', 'vaisseau', 'pied', 'social', 'armes', 'scan', 'minage', 'recup']; // ORDRE : points au bas des touches de page
+const souvenir = (v) => { try { if (v) localStorage.setItem('touches', v); return localStorage.getItem('touches'); } catch { return null; } };
+let taille = souvenir() === '15' ? 15 : 32;
+let page = 'vol', derniere = 'vol', feuille = 0, auto = null, touches = [], noires = []; // derniere : la page elle-même, même quand la liste des pages est ouverte
+const outils = {
+  commandes, aller: ouvrirPage, suite: () => ouvrirPage(page, (feuille + 1) % DECKS[taille].pages[page].feuilles.length), lien: () => lien, rafraichir: () => majTouches(),
+  page: () => ({ id: derniere, nom: DECKS[taille].pages[derniere].nom, rang: ORDRE.indexOf(derniere), liste: page === 'liste', feuille, feuilles: DECKS[taille].pages[page].feuilles.length }),
+};
+const majBande = creerBande(el.bande);
+const pages = new Map(); // construites à la première ouverture, puis gardées
 
-// Ruban de cap : 0,3 rem par degré, avec une marge d'un demi-tour de chaque côté.
-for (let d = -180; d <= 540; d += 10) {
-  const n = (d + 360) % 360;
-  const m = creer('span', '', n % 30 ? '' : { 0: 'Nord', 90: 'Est', 180: 'Sud', 270: 'Ouest' }[n] ?? String(n));
-  m.style.left = `${d * 0.3}rem`;
-  el.ruban.append(m);
+function ouvrirPage(id, f = 0) {
+  if (id === 'liste' && page === 'liste') id = derniere; // deuxième appui : retour
+  const place = [...el.touches.children].indexOf(document.activeElement), deck = DECKS[taille], cle = `${taille} ${id} ${f}`;
+  page = id; feuille = f; if (id !== 'liste') derniere = id;
+  if (!pages.has(cle)) pages.set(cle, [...deck.colonne, ...deck.pages[id].feuilles[f]].map((d) => creerTouche(d, outils)));
+  touches = pages.get(cle);
+  el.touches.replaceChildren(...touches.map((t) => t.el), ...noires);
+  if (place >= 0) (touches[place]?.el.matches('button') ? touches[place].el : el.touches.querySelector('button')).focus();
+  majTouches();
 }
-
-// ---------- En direct ----------
-
-const VITAUX = [['health', 'Santé', 'Blessé', 'Critique', SEUILS.corps], ['oxygen', 'Oxygène', 'Bas', 'Critique', SEUILS.corps], ['thirst', 'Soif', 'Boire bientôt', 'Boire vite'], ['hunger', 'Faim', 'Manger bientôt', 'Manger vite']].map(([cle, nom, bas, critique, seuils]) => {
-  const c = creer('div', 'vital'), tete = creer('div', 'tete'), avis = creer('span'), valeur = creer('span', 'valeur'), piste = creer('span', 'piste'), barre = creer('i');
-  tete.append(creer('span', '', nom), avis); piste.append(barre); c.append(tete, valeur, piste); el.vitaux.append(c);
-  return { cle, seuils, mots: { bas, critique }, c, avis, valeur, barre };
-});
-const JAUGES = [['Coque', (v) => v.health], ['Boucliers', (v) => v.shields?.level], ['Hydrogène', (v) => v.flight?.instruments?.hydrogen_fuel, SEUILS.carburant], ['Carb. quantum', (v) => v.flight?.instruments?.quantum_fuel, SEUILS.carburant], ['Boost', (v) => v.flight?.instruments?.boost?.reserves, null]].map(([nom, lire, seuils]) => {
-  const c = creer('div', 'jauge'), piste = creer('span', 'piste'), barre = creer('i'), valeur = creer('span');
-  piste.append(barre); c.append(creer('span', '', nom), piste, valeur); el.jauges.append(c);
-  return { lire, seuils, c, barre, valeur };
-});
-const VOYANTS = { pwr: ['PWR', 'Énergie'], wpn: ['WPN', 'Armes'], thr: ['THR', 'Propulseurs'], shld: ['SHLD', 'Boucliers'], cool: ['COOL', 'Refroidissement'], qdrv: ['QDRV', 'Moteur quantum'], radr: ['RADR', 'Radar'], prox: ['PROX', 'Proximité'], hit: ['HIT', 'Impact'], misl: ['MISL', 'Missile'] };
-const voyants = Object.entries(VOYANTS).map(([cle, [sigle, nom]]) => { const li = creer('li', '', sigle); li.title = nom; el.voyants.append(li); return [cle, nom, li]; });
-
-const cadransVol = mesures(el.cadrans, ['Altitude', 'Sol', 'Vario', 'Cap', 'G', 'Dehors', 'Air', 'Gravité', 'Pression', 'Radiations']);
-const corps = mesures(el['corps-detail'], ['Pouls', 'Température', 'Alcool', 'CrimeStat']);
-const etats = mesures(el.etats, ['Train', 'VTOL', 'Portes', 'Armes prêtes', 'Leurres', 'Brouilleurs']);
-const TRAIN = { RETRACTED: 'Rentré', RETRACTING: 'Rentre…', DEPLOYED: 'Sorti', DEPLOYING: 'Sort…' };
-const PORTES = { OPENED: 'Ouvertes', CLOSED: 'Fermées', OPENING: 'Ouverture…', CLOSING: 'Fermeture…' };
-
-function remplir({ c, barre, valeur }, ratio, n) {
-  const ok = Number.isFinite(ratio);
-  poser(c, 'hidden', !ok);
-  if (!ok) return;
-  const r = Math.min(1, Math.max(0, ratio));
-  barre.style.transform = `scaleX(${r.toFixed(3)})`;
-  poser(c, 'data-niveau', n);
-  poser(valeur, 'texte', `${Math.round(r * 100)} %`);
+// Touches noires qui complètent la dernière rangée.
+function garnir(n) {
+  if (n === noires.length) return;
+  for (const x of noires) x.remove();
+  noires = Array.from({ length: n }, () => creerTouche({ type: 'vide' }, outils).el); el.touches.append(...noires);
 }
+function majTouches() { for (const t of touches) t.maj(trame); }
+function changerTaille(n) { taille = n; souvenir(String(n)); ouvrirPage(derniere); ranger(); }
 
-const trajet = new Saut();
-function saut(v) {
-  const q = v?.quantum_travel, e = trajet.etape(q, v?.master_mode?.mode);
-  visible('saut', Boolean(e?.actif));
-  poser(document.body, 'data-quantum', q?.state === 'TRAVELING' ? 'oui' : null);
-  if (!e?.actif) return;
-  texte('q-etat', `${e.nom} ${e.cible}`);
-  texte('q-arrivee', e.arrivee ?? ''); texte('q-detail', e.detail);
-  visible('q-barre', e.part !== null);
-  if (e.part !== null) el['q-barre'].value = e.part;
-}
-
-function vaisseau(v, armes) {
-  visible('vaisseau', Boolean(v)); visible('courbe', !v);
-  if (!v) return;
-  for (const j of JAUGES) { const r = j.lire(v) ?? NaN; remplir(j, r, j.seuils === null ? (v.flight?.instruments?.boost?.critical ? 'critique' : 'normal') : niveau(r, j.seuils)); }
-  const f = v.shields?.faces || [], parFace = f.length === 4 ? { avant: f[0], arriere: f[1], gauche: f[2], droite: f[3] } : f.length === 2 ? { avant: f[0], arriere: f[1] } : Object.fromEntries(['avant', 'arriere', 'gauche', 'droite'].map((k) => [k, f[0] ?? 0]));
-  for (const p of el.boucliers.querySelectorAll('.face')) {
-    const r = parFace[p.dataset.face];
-    poser(p, 'visibility', r === undefined ? 'hidden' : null);
-    if (r !== undefined) { poser(p, 'stroke-dashoffset', String(Math.round(100 - r * 100))); poser(p, 'data-niveau', niveau(r)); }
+// Taille des touches : la plus grande qui tienne, selon le nombre de touches et la forme de l'écran.
+function ranger() {
+  const L = el.deck.clientWidth, H = el.deck.clientHeight;
+  if (!L) return;
+  const cadre = L >= 900 && H >= 640, m = cadre ? 24 : L < 600 ? 10 : 16, bande = L >= 700 && H >= 440, haut = H >= 420, petite = Math.min(104, Math.round(L / 3.9)), formats = COLONNES[taille];
+  let choix = null;
+  for (const n of formats) {
+    const r = Math.ceil(taille / n), large = (L - (cadre ? 3.6 : 2) * m) / (n + (n - 1) * 0.09), libre = H - 2 * m - (haut && !bande ? petite : 0), bas = libre / (r + (r - 1) * 0.09 + (cadre ? 0.36 : 0) + (bande ? n * 0.109 + 0.1 : haut ? 0.1 : 0));
+    const t = Math.min(large, bas); if (!choix || t > choix.t) choix = { n, t };
   }
-  poser(el.boucliers, 'aria-label', `Boucliers ${Math.round((v.shields?.level || 0) * 100)} %`);
-  for (const [cle, nom, li] of voyants) {
-    const a = v.annunciators?.[cle] || '', n = a === 'OFF' ? 'eteint' : a.startsWith('MINOR') ? 'mineur' : a.startsWith('MAJOR') ? 'majeur' : 'normal';
-    poser(li, 'data-niveau', n);
-    poser(li, 'aria-label', `${nom} : ${{ eteint: 'éteint', mineur: 'attention', majeur: 'alarme', normal: 'normal' }[n]}`);
-  }
-  const s = v.flight?.state, d = v.doors, ar = armes?.weapons || [];
-  etats([TRAIN[s?.gear] ?? null, TRAIN[s?.vtol] ?? null, d?.open_state === 'CLOSED' && d.lock_state === 'LOCKED' ? 'Verrouillées' : PORTES[d?.open_state] ?? null,
-    ar.length ? `${ar.filter((x) => x.ready_to_fire).length} sur ${ar.length}` : null, leurres(armes, 'DECOY'), leurres(armes, 'NOISE')]);
+  // Téléphone : de grosses touches qu'on fait défiler valent mieux que de toutes petites.
+  if (choix.t < 72 && L < 700) { const n = L < H ? formats.at(-1) : formats[0]; choix = { n, t: (L - 2 * m) / (n * 1.09 - 0.09) }; }
+  const { n } = choix, colonne = DECKS[taille].colonne.length > 0 && n > 4; garnir(n > 4 ? n * Math.ceil(taille / n) - taille : 0);
+  const t = Math.floor(choix.t), largeur = t * n + Math.round(t * 0.09) * (n - 1), s = bande ? Math.floor(largeur / 10) : petite;
+  for (const [k, v] of [['--t', `${t}px`], ['--s', `${haut ? s : 0}px`], ['--m', `${m}px`], ['--colonnes', n]]) el.boitier.style.setProperty(k, v);
+  poser(el.boitier, 'data-cadre', cadre ? 'oui' : null); poser(el.boitier, 'data-large', colonne ? 'oui' : null); poser(el.boitier, 'data-touches', String(taille)); poser(el.bande, 'hidden', !haut);
 }
 
-function mission(c) {
-  poser(el.mission, 'data-vide', c ? null : 'oui');
-  texte('m-titre', c?.title || 'Aucune mission suivie');
-  texte('m-objectif', c?.current_objective?.text || '');
-  const total = Math.min(12, c?.objectives_total || 0), faits = c?.objectives_completed || 0;
-  if (el['m-etapes'].children.length !== total) el['m-etapes'].replaceChildren(...Array.from({ length: total }, () => creer('i')));
-  [...el['m-etapes'].children].forEach((e, i) => poser(e, 'class', i < faits ? 'fait' : ''));
-  const fin = c?.ends_at_unix_ms ? (Number(c.ends_at_unix_ms) - Date.now()) / 1000 : 0;
-  texte('m-detail', c ? [c.giver_name, total && `étape ${Math.min(faits + 1, total)} sur ${c.objectives_total}`, fin > 0 && `reste ${duree(fin)}`].filter(Boolean).join(' · ') : 'Suivez un contrat dans le mobiGlas pour le voir ici.');
-}
-
-function afficherDirect() {
-  const a = trame?.actor, v = trame?.vehicle, i = v?.flight?.instruments, vit = a?.vitals, env = a?.environment, derniere = sessions.at(-1);
-  const lieu = a?.state?.location, noms = (lieu?.hierarchy || []).map((l) => l.display_name || l.id), mots = (lieu?.hierarchy || []).map((l) => `${l.id} ${l.display_name}`).reverse();
-  const dernierLieu = derniere?.journal?.findLast((e) => e.type === 'lieu')?.texte;
-  poser(el.direct, 'data-vue', v ? 'vaisseau' : a ? 'pied' : 'ferme');
-  // Du lieu le plus précis au plus large : une station prime sur son système.
-  const decor = a ? mots.map(astre).find((x) => x !== 'espace') : dernierLieu && astre(dernierLieu);
-  poser(document.body, 'data-astre', decor || 'espace');
+function afficherDeck() {
+  const a = trame?.actor, v = trame?.vehicle, suivante = pageAuto(trame);
+  // La page suit la situation, seulement quand celle-ci change : une page ouverte à la main reste.
+  if (suivante && suivante !== auto) ouvrirPage(suivante);
+  auto = suivante ?? auto;
   texte('joueur', a?.state?.player_name || 'Spectre ORGA');
-
-  const loi = lieu?.jurisdiction?.display_name;
-  const ou = [...noms].reverse();
-  texte('titre', v ? v.name || v.class_name : a ? ou[0] || 'Dans l’univers' : dernierLieu || 'Tableau de bord');
-  texte('sous-titre', a ? [(v ? ou : ou.slice(1)).slice(0, 2).join(', '), !noms.includes(loi) && loi, lieu?.armistice_zone && "zone d'armistice"].filter(Boolean).join(' · ')
-    : dernierLieu ? `Dernière position connue, ${dateLongue.format(derniere.fin)}` : '');
-
-  visible('vitesse-bloc', Boolean(v)); visible('boussole', Boolean(i));
-  if (v) {
-    const [val, unite] = vitesse(i?.speed), m = v.master_mode;
-    texte('vitesse', val); texte('unite', unite); texte('mode', MODES[m?.mode] || '');
-    poser(el.mode, 'data-charge', m && !m.spooled ? 'oui' : null);
-    if (i) el.ruban.style.transform = `translateX(${(-i.heading * 0.3).toFixed(2)}rem)`;
-  }
-  cadransVol([i ? altitude(i.altitude ?? NaN) : null, i ? altitude(i.radar_altitude) : null, i ? `${i.vertical_speed_indicator > 0.5 ? '+' : ''}${nombre(i.vertical_speed_indicator)} m/s` : null, i ? `${nombre(i.heading)}°` : null, i?.g_meter ? dixieme.format(i.g_meter.current) : null,
-    env && !v ? `${nombre(env.external_temperature)} °C` : null, env && !v ? (env.breathable_atmosphere ? 'Respirable' : 'Casque requis') : null, vit && !v ? `${dixieme.format(vit.gravity)} g` : null,
-    vit && !v && vit.pressure > 0 ? `${nombre(vit.pressure * 1013.25)} hPa` : null, env?.ambient_radiation_rate >= 0.05 ? deux.format(env.ambient_radiation_rate) : null]);
-  saut(v);
-  vaisseau(v, trame?.weapons);
-  mission(trame?.contrat);
-
-  visible('corps-vide', !vit); visible('vitaux', Boolean(vit)); visible('corps-detail', Boolean(vit));
-  if (vit) {
-    for (const x of VITAUX) { const r = part(vit[x.cle]), n = niveau(r, x.seuils); remplir(x, r, n); poser(x.avis, 'texte', x.mots[n] || ''); }
-    const crime = a.state?.crime_stat;
-    corps([vit.heart_rate > 0 ? `${nombre(vit.heart_rate)} bpm` : null, vit.body_temperature?.current ? `${dixieme.format(vit.body_temperature.current)} °C` : null, vit.intoxication_level > 0 ? `Niveau ${vit.intoxication_level}` : null, crime > 0 ? crime : null]);
-  }
-
+  texte('nef', v ? v.name || v.class_name : a?.state?.location?.hierarchy?.at(-1)?.display_name || '');
   const solde = a?.state?.uec_balance || null, depart = suivi?.session?.soldes?.[0]?.[1];
   visible('bloc-solde', solde !== null);
   if (solde !== null) { texte('solde', nombre(solde)); texte('solde-ecart', Number.isFinite(depart) && solde !== depart ? signe(solde - depart) : ''); }
-
   if (!el.instruments.hidden) instruments(trame);
-  const d = trame?.game?.debug;
-  visible('perf', Boolean(d) && el.instruments.hidden);
-  if (d) perfs([d.fps && `Jeu ${nombre(d.fps)} images/s`, d.gpu_ms && `Carte graphique ${dixieme.format(d.gpu_ms)} ms`, d.vram?.budget_mb && `Mémoire vidéo ${dixieme.format(d.vram.used_mb / 1024)} sur ${dixieme.format(d.vram.budget_mb / 1024)} Go`,
-    d.network && `Ping ${nombre(d.network.ping_ms)} ms`, d.network?.packet_loss_percent > 0 && `Pertes réseau ${dixieme.format(d.network.packet_loss_percent)} %`, d.server?.fps && `Serveur ${nombre(d.server.fps)} images/s`].filter(Boolean));
-}
-function perfs(l) {
-  while (el.perf.children.length < l.length) el.perf.append(creer('span'));
-  [...el.perf.children].forEach((s, i) => poser(s, 'texte', l[i] ?? ''));
+  if (!el.deck.hidden) { majTouches(); majBande(trame, lien); }
 }
 
 // ---------- Session ----------
 
-const sessionMesures = mesures(el.session, ['Durée', 'Aux commandes', 'Sauts quantum', 'Distance', 'Vitesse max', 'G max', 'Missions réussies', 'Primes', 'Ventes', 'Achats', 'Mis à terre', 'Vaisseaux perdus']);
+const sessionMesures = mesures(el['s-mesures'], ['Durée', 'Aux commandes', 'Sauts quantum', 'Distance', 'Vitesse max', 'G max', 'Missions réussies', 'Primes', 'Ventes', 'Achats', 'Mis à terre', 'Vaisseaux perdus']);
 let filAffiche = '';
 function afficherSession() {
   const s = sessions.at(-1), enJeu = lien === 'connecte' && Boolean(trame?.actor), m = enJeu ? suivi?.session : null;
@@ -285,7 +212,7 @@ function courbeSolde(zone, points) {
 
 let courbeAffichee = '';
 function afficherCourbe(force) {
-  if (el.courbe.hidden || el.direct.hidden) return;
+  if (el.session.hidden) return;
   const zone = el['courbe-zone'], points = trame?.actor ? suivi?.session?.soldes || [] : [], bouge = new Set(points.map((p) => p[1])).size > 1;
   const cle = bouge ? `solde ${points.length} ${points.at(-1)[1]} ${Math.floor(points.at(-1)[0] / 3e4)}` : `jours ${sessions.length} ${Math.floor((sessions.at(-1)?.fin || 0) / 6e5)}`;
   if (!force && (cle === courbeAffichee || !el.bulle.hidden)) return;
@@ -344,13 +271,13 @@ function afficherCarriere() {
 
 // ---------- Vues et liaison ----------
 
-const VUES = ['direct', 'instruments', 'carriere'], instruments = creerInstruments(el.instruments);
-function choisirVue() {
-  const v = vue ?? (trame?.actor || !sessions.length ? 'direct' : 'carriere'), avant = VUES.find((n) => !el[n].hidden);
+const VUES = ['deck', 'session', 'instruments', 'carriere', 'reglages'], reglages = creerReglages(el, { taille, changerTaille }), instruments = creerInstruments(el.instruments);
+function choisirVue(v) {
+  vue = v;
   for (const n of VUES) { visible(n, n === v); poser(el[`b-${n}`], 'aria-pressed', String(n === v)); }
-  if (v !== avant) { cacherBulle(); afficherDirect(); if (v === 'carriere') afficherCarriere(); else if (v === 'direct') afficherCourbe(true); }
+  reglages.ouvrir(v === 'reglages'); cacherBulle(); afficherDeck(); if (v === 'carriere') afficherCarriere(); else if (v === 'session') afficherCourbe(true);
 }
-for (const n of VUES) el[`b-${n}`].onclick = () => { vue = n; choisirVue(); };
+for (const n of VUES) el[`b-${n}`].onclick = () => choisirVue(n);
 for (const b of document.querySelectorAll('[data-jours]')) b.onclick = () => { jours = Number(b.dataset.jours); for (const x of document.querySelectorAll('[data-jours]')) x.setAttribute('aria-pressed', String(x === b)); afficherCarriere(); };
 // Dans l'appli de bureau, la mini fenêtre et le plein écran sont ceux du système.
 el.plein.onclick = () => (coque ? location.assign('spectre://plein-ecran') : document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
@@ -362,7 +289,8 @@ document.onfullscreenchange = () => { el.plein.textContent = document.fullscreen
 
 function signaler() {
   poser(el.liaison, 'data-etat', lien); texte('liaison-texte', LIENS[lien]?.[0] || '');
-  // Jeu fermé : la carrière reste consultable, pas besoin d'alerte.
+  poser(el.boitier, 'class', `boitier grain${fige ? ' fige' : ''}`);
+  // Jeu fermé : les touches éteintes et la bande le disent déjà.
   const t = lien === 'hors-ligne' ? '' : LIENS[lien]?.[1] || (fige ? `Données figées depuis ${duree(fige / 1000)}.` : '');
   texte('avis-texte', t); visible('avis', Boolean(t)); visible('avis-lien', local && ['sans-phrase', 'phrase-refusee'].includes(lien));
 }
@@ -373,19 +301,22 @@ async function chargerCarriere() {
   if (!r?.ok) return;
   const c = await r.json();
   lecture = c; sessions = c.sessions.filter((s) => s.fin > s.debut);
-  choisirVue(); if (!trame) afficherDirect(); afficherSession(); afficherCarriere(); afficherCourbe();
+  afficherSession(); afficherCarriere(); afficherCourbe();
 }
 
 function ouvrir() {
   const source = new EventSource('/api/flux');
   const lire = (type, fn) => source.addEventListener(type, (e) => { fn(JSON.parse(e.data)); signaler(); });
-  lire('lien', (d) => { lien = d.lien; if (lien !== 'connecte') { trame = null; fige = 0; afficherDirect(); afficherSession(); choisirVue(); } });
-  lire('trame', (d) => { const entree = !trame?.actor && d.actor; trame = d; fige = 0; afficherDirect(); if (entree) { choisirVue(); afficherSession(); } });
+  const couper = () => { trame = null; fige = 0; commandes.trame = null; afficherDeck(); afficherSession(); };
+  lire('lien', (d) => { lien = d.lien; commandes.connecte = lien === 'connecte'; if (lien !== 'connecte') couper(); });
+  lire('actions', (d) => { commandes.actions = new Map(d.actions.map((a) => [a.nom, a])); majTouches(); });
+  lire('maj', (d) => reglages.maj(d));
+  lire('trame', (d) => { const entree = !trame?.actor && d.actor; trame = commandes.trame = d; fige = 0; afficherDeck(); if (entree) afficherSession(); });
   lire('fige', (d) => { fige = d.age; });
   lire('suivi', (d) => { suivi = d; afficherSession(); afficherCourbe(); });
   lire('carriere', (d) => { lecture = d; if (d.pret) chargerCarriere(); else afficherCarriere(); });
   source.onerror = () => {
-    lien = 'panneau'; trame = null; afficherDirect(); signaler();
+    lien = 'panneau'; commandes.connecte = false; commandes.actions = new Map(); couper(); signaler();
     if (source.readyState !== EventSource.CLOSED) return; // le navigateur réessaie seul
     source.close();
     if (local) setTimeout(ouvrir, 2000); else associer();
@@ -393,7 +324,9 @@ function ouvrir() {
 }
 
 new ResizeObserver(() => afficherCourbe(true)).observe(el['courbe-zone']);
+new ResizeObserver(ranger).observe(el.deck);
+ouvrirPage(page);
 const demandee = location.hash.replace('#vue-', '');
-if (VUES.includes(demandee)) { vue = demandee; choisirVue(); }
+choisirVue(VUES.includes(demandee) ? demandee : 'deck');
 horloge(); setInterval(horloge, 5000);
-afficherDirect(); signaler(); ouvrir();
+signaler(); ouvrir();

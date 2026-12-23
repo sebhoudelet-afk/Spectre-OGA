@@ -92,6 +92,38 @@ test('chaque touche correspond à une action connue du jeu', async () => {
   for (const s of SENSIBLES) assert.ok(connues.has(s), `action sensible inconnue : ${s}`);
 });
 
+test('deck : 32 ou 15 touches par écran, champs et actions connus, pictogrammes dessinés', async () => {
+  const lib = (f) => import(pathToFileURL(path.join(__dirname, 'public', f)).href);
+  const { DECKS, MINI, pageAuto } = await lib('disposition.js'), { CHAMPS } = await lib('champs.js'), { PICTO_ACTION, NOMS_PICTOS } = await lib('pictos.js');
+  const connues = new Map(CATALOGUE.map((a) => [a.action_name, a])), code = fs.readFileSync(path.join(__dirname, 'public/deck.js'), 'utf8');
+  const touchesDe = (n) => [...DECKS[n].colonne, ...Object.values(DECKS[n].pages).flatMap((p) => p.feuilles.flat())];
+  for (const n of [15, 32]) for (const [id, p] of Object.entries(DECKS[n].pages)) p.feuilles.forEach((f, i) => {
+    const ecran = [...DECKS[n].colonne, ...f];
+    assert.equal(ecran.length, n, `${n} touches, page ${id}, écran ${i + 1}`);
+    assert.equal(ecran.some((d) => d.type === 'suite'), p.feuilles.length > 1, `${n} touches, page ${id} : « Suite » seulement s'il y a une suite`);
+    if (n === 15) assert.equal(ecran[0].type, 'pages', `15 touches, page ${id} : la première touche change de page`);
+  });
+  const actionsDe = (n) => new Set(touchesDe(n).map((d) => d.action).filter((a) => typeof a === 'string')), en15 = actionsDe(15), en32 = actionsDe(32);
+  assert.deepEqual([[...en32].filter((a) => !en15.has(a)), [...en15].filter((a) => !en32.has(a))], [[], []], 'mêmes commandes avec 15 et 32 touches');
+  for (const n of [15, 32]) for (const id of Object.keys(DECKS[n].pages)) if (id !== 'liste') assert.ok(touchesDe(n).some((d) => d.vers === id), `${n} touches : aucune touche n'ouvre ${id}`);
+  const toutes = [...touchesDe(32), ...touchesDe(15), ...Object.values(MINI).flat()];
+  const nav = { vehicle: { master_mode: { mode: 'NAVIGATION' } } };
+  for (const d of toutes) {
+    assert.match(code, new RegExp(`\\n  ${d.type}(\\(|:)`), `type inconnu : ${d.type}`);
+    for (const c of [d.champ, d.sur].filter(Boolean)) assert.ok(CHAMPS[c], `champ inconnu : ${c}`);
+    if (d.vers) assert.ok(DECKS[32].pages[d.vers] && DECKS[15].pages[d.vers], `page inconnue : ${d.vers}`);
+    for (const a of typeof d.action === 'function' ? [d.action(null), d.action(nav)] : [d.action].filter(Boolean)) {
+      assert.ok(connues.has(a), `action inconnue : ${a}`);
+      if (d.maintien) assert.ok(connues.get(a).holdable, `maintien refusé : ${a}`);
+    }
+  }
+  const emotes = en32;
+  assert.deepEqual(CATALOGUE.filter((a) => a.category === 'player_emotes' && !emotes.has(a.action_name)), [], 'toutes les émotes sont placées');
+  for (const [a, p] of Object.entries(PICTO_ACTION)) assert.ok(connues.has(a) && NOMS_PICTOS.has(p), `${a} : ${p}`);
+  const etat = (operator_mode, vehicle) => ({ actor: { state: { operator_mode } }, vehicle });
+  assert.deepEqual([null, etat('FLIGHT'), etat('FLIGHT', {}), etat('MINING', {}), etat('SALVAGE', {}), etat('SCANNING', {})].map(pageAuto), [null, 'pied', 'vol', 'minage', 'recup', 'scan']);
+});
+
 test('affichage : unités lisibles, valeurs absentes, seuils', async () => {
   const c = await import(pathToFileURL(path.join(__dirname, 'public/commun.js')).href);
   const net = (x) => JSON.parse(JSON.stringify(x).replace(/[\u202f\u00a0]/g, ' '));
@@ -107,7 +139,7 @@ test('affichage : unités lisibles, valeurs absentes, seuils', async () => {
   assert.equal(c.lieuEnClair({ game: { state: 'LOADING' } }), 'Chargement');
 });
 
-test('catalogue : les 138 valeurs du module Stream Deck, sans jamais inventer un zéro', async () => {
+test('catalogue : les 138 valeurs, sans jamais inventer un zéro', async () => {
   const { CHAMPS, lire, boost } = await import(pathToFileURL(path.join(__dirname, 'public/champs.js')).href);
   const ids = Object.keys(CHAMPS), vue = fs.readFileSync(path.join(__dirname, 'public/instruments.js'), 'utf8');
   assert.equal(ids.length, 138);
@@ -159,7 +191,7 @@ test('lecture en direct puis action : le vaisseau réagit', async (t) => {
   assert.deepEqual(sim.recues, [{ nom: 'v_toggle_landing_system', ms: 0 }]);
 });
 
-test('page : chaque valeur du module Stream Deck arrive jusqu’au navigateur', async (t) => {
+test('page : chaque valeur du catalogue arrive jusqu’au navigateur', async (t) => {
   const { CHAMPS, lire } = await import(pathToFileURL(path.join(__dirname, 'public/champs.js')).href);
   const { port } = await monter(t), vues = [];
   const r = http.get({ host: '127.0.0.1', port, path: '/api/flux' }, (res) => { let b = ''; res.on('data', (c) => { b += c; const l = b.split('\n\n'); b = l.pop(); for (const e of l) if (e.startsWith('event: trame')) vues.push(JSON.parse(e.slice(e.indexOf('data: ') + 6))); }); });
@@ -269,8 +301,8 @@ test('un autre site ou un autre nom d\'hôte ne peut rien déclencher', async (t
 
 test('fichiers : seul le dossier public est servi', async (t) => {
   const { port } = await monter(t);
-  for (const f of ['/', '/infos.html', '/infos.js', '/infos.css', '/commun.js']) assert.equal((await requete(port, f)).code, 200, f);
-  for (const f of ['/../serveur.js', '/..%2fserveur.js', '/config.local.json', '/serveur.js', '/lib/jeu.js']) assert.equal((await requete(port, f)).code, 404, f);
+  for (const f of ['/', '/infos.html', '/infos.js', '/infos.css', '/commun.js', '/bord.html', '/deck.js', '/disposition.js', '/pictos.js', '/appui.js', '/theme.css', '/reglages.js', '/i', '/spectre-orga.apk']) assert.equal((await requete(port, f)).code, 200, f);
+  for (const f of ['/../serveur.js', '/..%2fserveur.js', '/config.local.json', '/serveur.js', '/lib/jeu.js', '/version.json', '/miseajour/prete.json']) assert.equal((await requete(port, f)).code, 404, f);
 });
 
 test('tablette : code exigé, essais limités, jeton requis', () => {
@@ -361,15 +393,24 @@ test('appareils : ouvrir l’accès, associer, retirer, couper, depuis le PC seu
   assert.deepEqual([(await pc('/api/appareils')).reseau, (await pc('/api/appareils')).qr], [false, null]);
   const e = await pc('/api/reseau', { actif: true });
   assert.ok(e.reseau && e.adresses.includes(`http://${ip}:${port}`) && e.qr.taille > 20);
+  assert.deepEqual([e.qr, e.installer], ['a', 'i'].map((x) => require('./lib/qr').qrSvg(`${e.adresses[0]}/${x}#${e.code}`)), 'un QR code pour associer, un pour installer');
   assert.equal((await loin('/a')).code, 200, 'l’adresse courte du QR code répond');
   assert.equal((await loin('/api/moi')).code, 401);
   const cookie = (await loin('/api/appairer', { corps: { code: e.code } })).entetes['set-cookie'][0].split(';')[0];
   assert.equal((await loin('/api/moi', { cookie })).code, 200);
-  for (const [chemin, corps] of [['/api/appareils'], ['/api/reseau', { actif: true }], ['/api/code', {}], ['/api/oublier', { id: 'x' }]]) assert.equal((await loin(chemin, { corps, cookie })).code, 403, chemin);
+  for (const [chemin, corps] of [['/api/appareils'], ['/api/reseau', { actif: true }], ['/api/code', {}], ['/api/oublier', { id: 'x' }], ['/api/maj', { installer: true }]]) assert.equal((await loin(chemin, { corps, cookie })).code, 403, chemin);
   const apres = await pc('/api/appareils');
   assert.deepEqual([apres.code, apres.appareils.length], [null, 1], 'le code a servi');
+  // Icône d'iPhone ou d'iPad : une mémoire neuve entre avec la clé, autant de fois qu'il faut, jusqu'à « Retirer ».
+  assert.equal((await loin('/api/icone', { corps: {} })).code, 401, 'pas de clé sans association');
+  assert.equal((await requete(port, '/api/icone', { methode: 'POST', corps: {} })).code, 400, 'inutile sur le PC');
+  const { cle } = (await loin('/api/icone', { corps: {}, cookie })).json, entrer = (c) => loin('/api/entrer', { corps: { cle: c } });
+  for (const c of [undefined, '', 12, '0'.repeat(64), e.code]) assert.equal((await entrer(c)).code, 403, String(c));
+  for (let i = 0; i < 2; i++) { const r = await entrer(cle); assert.match(r.entetes['set-cookie'][0], /HttpOnly; SameSite=Strict/); assert.equal((await loin('/api/moi', { cookie: r.entetes['set-cookie'][0].split(';')[0] })).code, 200); }
+  assert.equal((await pc('/api/appareils')).appareils.length, 1, 'l’icône n’est pas un deuxième appareil');
   await pc('/api/oublier', { id: apres.appareils[0].id });
   assert.equal((await loin('/api/moi', { cookie })).code, 401);
+  assert.equal((await entrer(cle)).code, 403, 'retiré : son icône n’entre plus');
   await pc('/api/reseau', { actif: false });
   await assert.rejects(loin('/'), /ECONNREFUSED|ETIMEDOUT|ECONNRESET/);
   assert.equal(p.partage.actif, false);
@@ -387,6 +428,118 @@ test('recherche du PC sur le réseau : répond au bon appel, et à rien d’autr
   await attendre(() => recus.length, 'réponse');
   await new Promise((ok) => setTimeout(ok, 50));
   assert.deepEqual(recus, [{ appli: 'spectre-orga', nom: os.hostname(), port }]);
+});
+
+// ---------- Mises à jour, contre un faux GitHub ----------
+
+const { MiseAJour, plusRecente } = require('./lib/miseajour');
+
+async function fauxGitHub(t, { version = '1.2.0', contenu = Buffer.from('installateur '.repeat(9000)), ...reste } = {}) {
+  const g = { version, contenu, demandes: [], publique: true, sha: null, site: null, ...reste };
+  const s = http.createServer((req, res) => {
+    g.demandes.push(req.url);
+    const nom = (fin) => `Spectre-ORGA-${g.version}-${fin}`, base = `http://127.0.0.1:${s.address().port}`;
+    if (!g.publique) { res.writeHead(404); return res.end('{}'); }
+    if (req.url === '/repos/moi/appli/releases/latest') {
+      const digest = `sha256:${g.sha ?? require('node:crypto').createHash('sha256').update(g.contenu).digest('hex')}`;
+      return res.end(JSON.stringify({ tag_name: `v${g.version}`, assets: ['Windows.exe', 'Android.apk'].map((f) => ({ name: nom(f), size: g.contenu.length, digest, browser_download_url: `${g.site ?? base}/moi/appli/releases/download/v${g.version}/${nom(f)}` })) }));
+    }
+    res.end(g.contenu);
+  });
+  await new Promise((ok) => s.listen(0, '127.0.0.1', ok));
+  t.after(() => { s.close(); s.closeAllConnections(); });
+  const dossier = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'spectre-maj-')), 'miseajour'), lances = [];
+  t.after(() => fs.rmSync(path.dirname(dossier), { recursive: true, force: true }));
+  const url = `http://127.0.0.1:${s.address().port}`;
+  const creer = (opt) => new MiseAJour({ version: '1.1.0', depot: 'moi/appli', dossier, installable: true, api: url, site: url, delaiMs: 1000, lancer: async (exe, args) => { lances.push([path.basename(exe), ...args]); }, ...opt });
+  return { g, creer, dossier, lances, url };
+}
+
+test('versions : comparées par nombre, et partout les mêmes', () => {
+  assert.deepEqual([['1.10.0', '1.9.9'], ['v1.1.0', '1.1.0'], ['1.0.9', '1.1.0'], ['2.0.0', '1.99.99'], ['n’importe quoi', '1.0.0']].map(([a, b]) => plusRecente(a, b)), [true, false, false, true, false]);
+  const lire = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), { version, apk } = require('./version.json');
+  if (!fs.existsSync(path.join(__dirname, '../applis'))) return; // copie installée
+  assert.equal(JSON.parse(lire('applis/bureau/tauri.conf.json')).version, version);
+  assert.match(lire('applis/bureau/Cargo.toml'), new RegExp(`^version = "${version}"`, 'm'));
+  assert.ok(!plusRecente(apk, version), 'l’appli Android n’est pas en avance');
+});
+
+test('mise à jour : cherche, vérifie, télécharge, installe une fois', async (t) => {
+  const { g, creer, dossier, lances } = await fauxGitHub(t), m = creer(), etats = [];
+  m.on('etat', () => etats.push(m.etat));
+  await m.chercher();
+  assert.deepEqual([...new Set(etats)], ['cherche', 'telecharge', 'prete']);
+  assert.deepEqual([m.resume().nouvelle, m.android.endsWith('/v1.2.0/Spectre-ORGA-1.2.0-Android.apk')], ['1.2.0', true]);
+  assert.deepEqual(fs.readdirSync(dossier).sort(), ['Spectre-ORGA-1.2.0-Windows.exe', 'prete.json']);
+  const avant = g.demandes.length;
+  await m.chercher();
+  assert.equal(g.demandes.length, avant + 1, 'déjà téléchargée : pas une deuxième fois');
+
+  // PC éteint entre-temps : au lancement suivant, la version prête se pose sans rien demander à GitHub.
+  const n = creer();
+  assert.equal(await n.installer({ relancer: true, seul: true }), true);
+  assert.deepEqual(lances, [['Spectre-ORGA-1.2.0-Windows.exe', '/S', '/RELANCER']]);
+  // L'installation n'a pas abouti : jamais de boucle, le joueur décide.
+  const o = creer();
+  assert.equal(await o.installer({ relancer: true, seul: true }), false);
+  await o.chercher();
+  assert.equal(o.etat, 'echec');
+  assert.equal(await o.installer({ relancer: true }), true);
+  assert.equal(lances.length, 2);
+  // Une version encore plus récente repart de zéro.
+  g.version = '1.3.0';
+  const p = creer(); await p.chercher();
+  assert.deepEqual([p.etat, p.lirePrete().version, p.lirePrete().essayee], ['prete', '1.3.0', false]);
+  // Mise à jour réussie : le ménage est fait.
+  creer({ version: '1.3.0' }).nettoyer();
+  assert.equal(fs.existsSync(dossier), false);
+});
+
+test('mise à jour : jamais un fichier douteux, plus ancien ou venu d’ailleurs', async (t) => {
+  const { g, creer, dossier, lances } = await fauxGitHub(t);
+  const essai = async (opt, reglage) => { Object.assign(g, { version: '1.2.0', publique: true, sha: null, site: null }, reglage); const m = creer(opt); await m.chercher(); return m; };
+  assert.equal((await essai({}, { publique: false })).etat, 'absente', 'dépôt privé ou rien de publié');
+  assert.equal((await essai({}, { version: '1.0.0' })).etat, 'a-jour');
+  assert.equal((await essai({}, { version: '1.1.0' })).etat, 'a-jour');
+  const faux = await essai({}, { sha: 'a'.repeat(64) });
+  assert.deepEqual([faux.etat, fs.readdirSync(dossier), await faux.installer({ relancer: true })], ['refusee', [], false], 'empreinte différente');
+  const ailleurs = await essai({}, { site: 'https://exemple.com' });
+  assert.deepEqual([ailleurs.etat, ailleurs.android], ['disponible', null], 'adresse hors du dépôt ignorée');
+  assert.equal((await essai({ installable: false })).etat, 'disponible', 'copie de travail : signalée, pas remplacée');
+  assert.equal((await essai({ auto: false })).etat, 'disponible', 'automatique coupé : rien n’est téléchargé');
+  assert.equal((await essai({ api: 'http://127.0.0.1:9' })).etat, 'erreur');
+  const m = await essai({});
+  assert.equal(m.etat, 'prete');
+  fs.appendFileSync(path.join(dossier, 'Spectre-ORGA-1.2.0-Windows.exe'), 'x');
+  assert.equal(await m.installer({ relancer: true }), false, 'fichier modifié sur le disque');
+  assert.deepEqual(lances, []);
+});
+
+test('mise à jour : réglée depuis le PC, posée quand plus personne ne regarde', async (t) => {
+  const { creer, lances } = await fauxGitHub(t), maj = creer(), dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'spectre-')), fichierConfig = path.join(dossier, 'config.json');
+  t.after(() => fs.rmSync(dossier, { recursive: true }));
+  let arrets = 0;
+  const { p, port, sim } = await monter(t, { maj, fichierConfig, delaiMaj: 300, surVide: () => { arrets++; } });
+  const poste = (corps) => requete(port, '/api/maj', { methode: 'POST', corps });
+  assert.equal((await requete(port, '/telecharger')).entetes.location, '/spectre-orga.apk', 'rien de public : l’appli vient du PC');
+  const flux = http.get({ host: '127.0.0.1', port, path: '/api/flux' }), recus = []; // une page ouverte
+  flux.on('response', (r) => r.on('data', (d) => recus.push(String(d)))); flux.on('error', () => {});
+  t.after(() => flux.destroy());
+  assert.equal((await poste({ auto: false })).json.auto, false);
+  assert.equal(JSON.parse(fs.readFileSync(fichierConfig, 'utf8')).majAuto, false, 'choix retenu');
+  await poste({ auto: true });
+  await attendre(() => maj.etat === 'prete', 'téléchargement');
+  assert.ok(recus.join('').includes('"etat":"prete"'), 'la page est prévenue');
+  assert.match((await requete(port, '/telecharger')).entetes.location, /releases\/download\/v1\.2\.0\/Spectre-ORGA-1\.2\.0-Android\.apk$/, 'publique : l’appli vient de GitHub');
+  await new Promise((ok) => setTimeout(ok, 1500));
+  assert.deepEqual([lances, arrets], [[], 0], 'jamais pendant qu’une page est ouverte');
+  flux.destroy();
+  await new Promise((ok) => setTimeout(ok, 1800));
+  assert.deepEqual([lances, arrets], [[], 0], 'ni pendant que le jeu tourne');
+  await sim.fermer();
+  await attendre(() => arrets === 1, 'arrêt', 6000);
+  assert.deepEqual(lances, [['Spectre-ORGA-1.2.0-Windows.exe', '/S']], 'posée sans rouvrir l’appli');
+  assert.equal(p.lien.etat, 'hors-ligne');
 });
 
 test('sans mode tablette, le panneau est injoignable depuis le réseau', { skip: !ip && 'aucun réseau local' }, async (t) => {

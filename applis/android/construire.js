@@ -4,7 +4,8 @@
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 
-const ICI = __dirname, VERSION = '1.0.0', NUMERO = 1; // NUMERO doit augmenter à chaque version diffusée
+const ICI = __dirname, FICHE = path.join(ICI, '../../panneau/version.json'), fiche = JSON.parse(fs.readFileSync(FICHE, 'utf8')), VERSION = fiche.version;
+const NUMERO = VERSION.split('.').reduce((n, x) => n * 100 + Number(x), 0); // 1.1.0 donne 10100 : augmente à chaque version, Android l'exige
 const premier = (l, quoi) => l.find((p) => p && fs.existsSync(p)) || (() => { throw new Error(`${quoi} introuvable`); })();
 const SDK = premier([process.env.ANDROID_HOME, path.join(process.env.LOCALAPPDATA || '', 'Android/Sdk'), path.join(os.homedir(), 'Android/Sdk'), path.join(os.homedir(), 'Library/Android/sdk')], 'SDK Android');
 const recent = (d) => path.join(d, fs.readdirSync(d).sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).at(-1));
@@ -35,5 +36,6 @@ try {
   const sortie = path.join(ICI, '../../panneau/public/spectre-orga.apk'), signer = path.join(outils, 'lib/apksigner.jar');
   lancer(java('java'), ['-jar', signer, 'sign', '--ks', cle, '--ks-pass', `file:${mdp}`, '--v4-signing-enabled', 'false', '--out', sortie, t('aligne.apk')]);
   lancer(java('java'), ['-jar', signer, 'verify', '--min-sdk-version', '24', sortie]);
+  fs.writeFileSync(FICHE, `${JSON.stringify({ ...fiche, apk: VERSION }, null, 2)}\n`);
   console.log(`Appli Android prête : ${path.normalize(sortie)} (${Math.round(fs.statSync(sortie).size / 1024)} Ko)`);
 } finally { fs.rmSync(T, { recursive: true, force: true }); }

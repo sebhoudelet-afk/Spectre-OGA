@@ -1,0 +1,53 @@
+SPECTRE ORGA POUR LINUX
+
+Il faut un PC 64 bits et Internet pendant l'installation.
+Ubuntu 22.04, Debian 12, Mint 21 ou plus récent. Aussi : Fedora, Arch, openSUSE.
+
+
+INSTALLER
+
+1. Copiez tout ce dossier sur le PC Linux, par exemple avec une clé USB.
+2. Ouvrez un terminal dans ce dossier (clic droit, « Ouvrir dans un terminal »).
+3. Tapez :
+
+       bash installer.sh
+
+4. Donnez votre mot de passe s'il est demandé.
+5. Ouvrez « Spectre ORGA » depuis le menu des applications.
+
+
+PREMIÈRE OUVERTURE
+
+- Le jeu est sur ce PC Linux : cliquez sur « Star Citizen tourne sur ce PC », puis
+  collez la phrase secrète du jeu. Elle se copie dans Options > Comms, FOIP, VR &
+  Head Tracking, tout en bas.
+- Le jeu est sur un autre PC : ouvrez Spectre ORGA là-bas, autorisez les autres
+  appareils dans Réglages, puis choisissez ce PC dans la liste.
+
+
+METTRE À JOUR
+
+Remplacez le fichier .deb de ce dossier par le nouveau, puis refaites :
+
+       bash installer.sh
+
+Vos réglages sont gardés.
+
+
+DÉSINSTALLER
+
+       bash installer.sh --retirer
+
+
+SI LA FENÊTRE RESTE BLANCHE OU SE FERME
+
+Cela arrive avec certaines cartes NVIDIA. Lancez l'appli ainsi :
+
+  Ubuntu, Debian, Mint :
+       WEBKIT_DISABLE_DMABUF_RENDERER=1 spectre-orga
+  Autres :
+       WEBKIT_DISABLE_DMABUF_RENDERER=1 ~/.local/share/spectre-orga/spectre-orga
+
+
+Projet de joueurs, non officiel, gratuit. Ni approuvé ni soutenu par Roberts Space
+Industries ou Cloud Imperium Games.

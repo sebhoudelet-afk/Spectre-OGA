@@ -25,6 +25,7 @@ function adressesLocales() {
 
 const estLocal = (ip) => ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1';
 const empreinte = (jeton) => crypto.createHash('sha256').update(jeton).digest('hex');
+const jetonDe = (req) => /(?:^|;\s*)panneau=([a-f0-9]{64})/.exec(req.headers.cookie || '')?.[1] ?? null;
 const nouveauCode = () => String(crypto.randomInt(0, 1e6)).padStart(6, '0');
 
 // Nom lisible de l'appareil, d'après ce que son navigateur annonce.
@@ -76,12 +77,13 @@ class Acces {
     return !site || site === 'same-origin' || site === 'none' || (req.method === 'GET' && req.headers['sec-fetch-mode'] === 'navigate' && req.headers['sec-fetch-dest'] === 'document' && !req.url.startsWith('/api/'));
   }
 
-  appareil(req) {
-    const m = /(?:^|;\s*)panneau=([a-f0-9]{64})/.exec(req.headers.cookie || '');
-    if (!m) return null;
-    const e = empreinte(m[1]);
+  parJeton(jeton) {
+    if (typeof jeton !== 'string') return null;
+    const e = empreinte(jeton);
     return this.appareils.find((a) => a.empreinte === e) || null;
   }
+
+  appareil(req) { return this.parJeton(jetonDe(req)); }
 
   autorise(req) { return estLocal(req.socket.remoteAddress) || Boolean(this.reseau && this.appareil(req)); }
 
@@ -114,4 +116,4 @@ class Acces {
   }
 }
 
-module.exports = { Acces, SENSIBLES, adressesLocales, estLocal, nomAppareil };
+module.exports = { Acces, SENSIBLES, adressesLocales, estLocal, jetonDe, nomAppareil };

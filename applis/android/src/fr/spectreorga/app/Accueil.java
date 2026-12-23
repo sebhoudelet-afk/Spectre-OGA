@@ -4,10 +4,14 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ShortcutInfo;
+import android.content.pm.ShortcutManager;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -33,6 +37,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 /** Une seule fenêtre : le tableau de bord servi par le PC, ou la recherche de ce PC. */
 public class Accueil extends Activity {
@@ -43,6 +48,7 @@ public class Accueil extends Activity {
     private TextView etat;
     private SharedPreferences memoire;
     private String adresse; // PC affiché, null pendant la recherche
+    private String perdu;   // PC qui vient de cesser de répondre : sa box lui a peut-être donné une autre adresse
     private int recherche;  // numéro de la recherche en cours : les anciennes s'arrêtent
 
     @Override protected void onCreate(Bundle b) {
@@ -63,13 +69,13 @@ public class Accueil extends Activity {
 
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); String l = lien(i); if (l != null) ouvrirLien(l); }
 
-    // spectreorga://192.168.1.20:8642/123456 : adresse du PC et code d'association
+    // spectreorga://192.168.1.20:8642/123456 : adresse du PC, puis code d'association ou clé d'un appareil déjà associé
     private static String lien(Intent i) { Uri u = i.getData(); return u != null && "spectreorga".equals(u.getScheme()) && u.getAuthority() != null ? u.getAuthority() + "/" + (u.getLastPathSegment() == null ? "" : u.getLastPathSegment()) : null; }
 
     private void ouvrirLien(String l) {
         String a = Reseau.lire(l), code = l.substring(l.indexOf('/') + 1);
         if (a == null) { chercher("Ce lien ne contient pas d'adresse valable."); return; }
-        rejoindre(a, code.matches("\\d{6}") ? "a#" + code : "a");
+        rejoindre(a, code.matches("\\d{6}|[a-f0-9]{64}") ? "a#" + code : "a");
     }
 
     /** N'ouvre que si c'est bien l'appli du PC qui répond, à une adresse privée. */
@@ -98,21 +104,53 @@ public class Accueil extends Activity {
         r.setJavaScriptEnabled(true); r.setDomStorageEnabled(true);
         r.setAllowFileAccess(false); r.setAllowContentAccess(false); r.setGeolocationEnabled(false);
         r.setTextZoom(100);
-        r.setUserAgentString(r.getUserAgentString() + " SpectreOrga/1.0.0 (android)");
+        r.setUserAgentString(r.getUserAgentString() + " SpectreOrga/" + version() + " (android)");
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {
                 Uri u = q.getUrl();
-                if ("spectre".equals(u.getScheme())) { if ("pc".equals(u.getHost())) chercher(null); return true; }
+                if ("spectre".equals(u.getScheme())) { switch (String.valueOf(u.getHost())) { case "pc": perdu = null; chercher(null); break; case "maj": mettreAJour(a); break; case "icone": poserIcone(true); break; default: } return true; }
                 return !("http".equals(u.getScheme()) && a.equals(u.getAuthority())); // rien d'autre que ce PC
             }
+            @Override public void onPageFinished(WebView v, String url) {
+                if (v == page && url.contains("/bord.html") && !memoire.getBoolean("icone", false)) poserIcone(false);
+            }
             @Override public void onReceivedError(WebView v, WebResourceRequest q, WebResourceError e) {
-                if (q.isForMainFrame() && v == page) chercher("Le PC " + a + " ne répond pas. Dès que l'appli y sera ouverte, il apparaîtra ici.");
+                if (q.isForMainFrame() && v == page) { perdu = a; chercher("Le PC " + a + " ne répond pas. Dès que l'appli y sera ouverte, il apparaîtra ici."); }
             }
         });
         racine.removeAllViews();
         racine.addView(page, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         page.loadUrl("http://" + a + "/" + chemin);
         pleinEcran(true);
+    }
+
+    private String version() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return "0.0.0"; } }
+
+    /** Icône sur l'écran d'accueil : proposée une fois d'office, puis à la demande depuis les Réglages. */
+    private void poserIcone(boolean demandee) {
+        ShortcutManager s = Build.VERSION.SDK_INT >= 26 ? getSystemService(ShortcutManager.class) : null;
+        try {
+            if (s != null && s.isRequestPinShortcutSupported()) {
+                if (demandee || s.getPinnedShortcuts().isEmpty()) s.requestPinShortcut(new ShortcutInfo.Builder(this, "deck").setShortLabel(getString(R.string.nom)).setIcon(Icon.createWithResource(this, R.mipmap.icone)).setIntent(new Intent(Intent.ACTION_MAIN).setClass(this, Accueil.class)).build(), null);
+            } else if (demandee) Toast.makeText(this, "Dans la liste des applis, gardez le doigt sur Spectre ORGA, puis glissez-la sur l'écran d'accueil.", Toast.LENGTH_LONG).show();
+            memoire.edit().putBoolean("icone", true).apply();
+        } catch (IllegalStateException e) { /* appli passée en arrière-plan : proposée à la prochaine ouverture */ }
+    }
+
+    /** Le PC a changé d'adresse : l'association le suit, sans nouveau code. */
+    private void suivre(String nouvelle) {
+        CookieManager m = CookieManager.getInstance();
+        String ancien = perdu == null || perdu.equals(nouvelle) ? null : m.getCookie("http://" + perdu), present = m.getCookie("http://" + nouvelle);
+        if (ancien == null || present != null && present.contains("panneau=")) return;
+        for (String c : ancien.split(";\\s*")) if (c.startsWith("panneau=")) m.setCookie("http://" + nouvelle, c + "; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000");
+    }
+
+    private boolean majEnCours;
+    private void mettreAJour(String a) {
+        if (majEnCours) return;
+        majEnCours = true;
+        Toast.makeText(this, "Téléchargement de la mise à jour…", Toast.LENGTH_SHORT).show();
+        MiseAJour.installer(this, a, souci -> { majEnCours = false; if (souci != null && !isFinishing()) Toast.makeText(this, souci, Toast.LENGTH_LONG).show(); });
     }
 
     private void fermerPage() { if (page != null) { WebView p = page; page = null; racine.removeView(p); p.destroy(); } }
@@ -193,7 +231,7 @@ public class Accueil extends Activity {
                 Reseau.chercher(4000, (nom, a) -> runOnUiThread(() -> {
                     if (recherche != moi || liste.findViewWithTag(a) != null) return;
                     if (liste.getChildCount() == 0) { etiquette.setTextColor(DISCRET); etiquette.setText("PC trouvé :"); }
-                    Button b = bouton(nom + "  ·  " + a.split(":")[0], true); b.setTag(a); b.setOnClickListener(v -> rejoindre(a, "a"));
+                    Button b = bouton(nom + "  ·  " + a.split(":")[0], true); b.setTag(a); b.setOnClickListener(v -> { suivre(a); rejoindre(a, "a"); });
                     LinearLayout.LayoutParams q = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); q.bottomMargin = dp(10); liste.addView(b, q);
                 }));
             }

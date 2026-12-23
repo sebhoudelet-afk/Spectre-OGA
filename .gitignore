@@ -1,6 +1,7 @@
 # Personnel : phrase secrète, appareils associés, historique, signature
 *.local.json
 *.log
+panneau/miseajour/
 applis/android/signature/
 sauvegarde/
 .fenetre/
@@ -8,5 +9,6 @@ sauvegarde/
 # Fabriqué
 target/
 applis/sortie/
+/Linux/*.deb
 applis/bureau/gen/
 /Spectre ORGA.exe
