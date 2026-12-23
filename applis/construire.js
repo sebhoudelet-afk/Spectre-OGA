@@ -25,6 +25,14 @@ function copierServeur(vers) {
   fs.writeFileSync(path.join(vers, 'LICENCE-NODE.txt'), licence ? fs.readFileSync(licence) : `Node.js ${process.version}, licence MIT : https://github.com/nodejs/node/blob/main/LICENSE\n`);
 }
 
+// Chaque nouvelle version remplace la précédente : seuls nos installateurs d'une autre version partent.
+function retirerAnciennes() {
+  for (const f of fs.readdirSync(SORTIE)) {
+    const v = /^Spectre-ORGA-(\d+\.\d+\.\d+)-(?:Windows\.exe|Android\.apk|Mac\.dmg|Linux\.(?:deb|AppImage))$/.exec(f)?.[1];
+    if (v && v !== VERSION) { fs.rmSync(path.join(SORTIE, f)); console.log(`Ancienne version retirée : ${f}`); }
+  }
+}
+
 function windows() {
   const cible = process.env.CARGO_TARGET_DIR || path.join(ICI, 'bureau/target');
   if (!process.argv.includes('--deja-compile')) execFileSync('cargo', ['build', '--release', ...(process.argv.includes('--hors-ligne') ? ['--offline'] : [])], { cwd: path.join(ICI, 'bureau'), stdio: 'inherit' });
@@ -40,6 +48,7 @@ function windows() {
   if (require('../panneau/version.json').apk !== VERSION) throw new Error('Appli Android en retard : lancez d\'abord node applis/android/construire.js');
   const apk = path.join(RACINE, 'panneau/public/spectre-orga.apk');
   if (fs.existsSync(apk)) fs.copyFileSync(apk, path.join(SORTIE, `Spectre-ORGA-${VERSION}-Android.apk`));
+  retirerAnciennes(); // en dernier : si la fabrication échoue, l'ancienne version reste là
   for (const f of fs.readdirSync(SORTIE)) console.log(`${(fs.statSync(path.join(SORTIE, f)).size / 1048576).toFixed(1)} Mo  ${f}`);
 }
 
