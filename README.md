@@ -83,7 +83,7 @@ node applis/android/construire.js
 node applis/construire.js windows
 ```
 
-Mac et Linux s'assemblent sur GitHub : onglet **Actions**, **Applis Mac et Linux**, **Run workflow**. Ensuite, **Publier Mac et Linux** dépose le résultat dans les téléchargements.
+Créez d'abord la version sur GitHub avec les fichiers Windows et Android. Mac et Linux s'assemblent ensuite là-bas : onglet **Actions**, **Applis Mac et Linux**, **Run workflow**, avec l'étiquette de cette version. Les applis y sont essayées, puis déposées dans les téléchargements.
 
 Les applis cherchent leurs mises à jour dans les Releases du dépôt indiqué par `depot` dans `panneau/version.json`. **Ce dépôt doit être public** : GitHub ne montre rien d'un dépôt privé. Gardez les noms de fichiers produits par ces commandes, avec une étiquette de version comme `v1.1.0`.
 

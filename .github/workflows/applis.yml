@@ -1,10 +1,15 @@
 # Assemble les applis Mac et Linux, qui ne peuvent l'être que sur un Mac et un Linux,
-# puis les ouvre pour de vrai et garde une capture d'écran.
+# les ouvre pour de vrai, puis les dépose dans une version déjà créée (onglet Releases).
 # Lancement à la main : onglet Actions, « Applis Mac et Linux », Run workflow.
 name: Applis Mac et Linux
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      version: { description: "Étiquette de la version à compléter, par exemple v1.2.0. Vide : essai seulement", required: false }
 permissions:
-  contents: read
+  contents: write
+env:
+  VERSION: ${{ inputs.version }}
 jobs:
   mac:
     runs-on: macos-latest
@@ -13,6 +18,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
+      - name: L'étiquette est celle du code
+        run: test -z "$VERSION" || test "$VERSION" = "v$(node -p 'require("./panneau/version.json").version')"
       - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
       - run: npx --yes @tauri-apps/cli@2 build --target universal-apple-darwin --bundles app,dmg
         working-directory: applis/bureau
@@ -27,14 +34,17 @@ jobs:
           sleep 15
           screencapture -x capture-mac.png || true
           pgrep -x spectre-orga
+      - name: Déposer dans les téléchargements
+        if: inputs.version != ''
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          F="Spectre-ORGA-${VERSION#v}-Mac.dmg"
+          cp applis/bureau/target/universal-apple-darwin/release/bundle/dmg/*.dmg "$F"
+          gh release upload "$VERSION" "$F" --clobber
       - uses: actions/upload-artifact@v4
         if: always()
-        with:
-          name: mac
-          retention-days: 14
-          path: |
-            applis/bureau/target/universal-apple-darwin/release/bundle/dmg/*.dmg
-            capture-mac.png
+        continue-on-error: true # simple témoin : le stockage gratuit de GitHub peut être plein
+        with: { name: capture-mac, path: capture-mac.png, retention-days: 3 }
   linux:
     runs-on: ubuntu-22.04
     timeout-minutes: 40
@@ -42,12 +52,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
+      - name: L'étiquette est celle du code
+        run: test -z "$VERSION" || test "$VERSION" = "v$(node -p 'require("./panneau/version.json").version')"
       - run: node --test panneau/test.js
       - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf xvfb imagemagick openbox dbus-x11
       - run: node applis/construire.js serveur
       - run: npx --yes @tauri-apps/cli@2 build
         working-directory: applis/bureau
-      - name: Installer et ouvrir l'appli
+      - name: Installer, ouvrir et retirer l'appli
         env: { WEBKIT_DISABLE_DMABUF_RENDERER: "1" }
         run: |
           cp applis/bureau/target/release/bundle/deb/*.deb Linux/Spectre-ORGA-0-Linux.deb
@@ -65,41 +77,9 @@ jobs:
           test "$(stat -c %s capture-linux.png)" -gt 20000  # une image vide ne pèse que quelques centaines d'octets
           bash Linux/installer.sh --retirer
           test ! -e /usr/bin/spectre-orga
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: linux
-          retention-days: 14
-          path: |
-            applis/bureau/target/release/bundle/appimage/*.AppImage
-            applis/bureau/target/release/bundle/deb/*.deb
-            capture-linux.png
-  # Même script sur des distributions sans apt : il installe dans le dossier personnel.
-  autres-linux:
-    needs: linux
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { image: "fedora:latest", outils: "dnf install -y sudo xorg-x11-server-Xvfb dbus-daemon procps-ng curl tar gzip" }
-          - { image: "archlinux:latest", outils: "pacman -Syu --noconfirm sudo xorg-server-xvfb dbus procps-ng curl tar gzip" }
-          - { image: "opensuse/tumbleweed:latest", outils: "zypper --non-interactive install sudo xorg-x11-server-Xvfb dbus-1-daemon procps curl tar gzip findutils" }
-    container: "${{ matrix.image }}"
-    steps:
-      - run: "${{ matrix.outils }}"
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { name: linux, path: recu }
-      - name: Installer, ouvrir et retirer l'appli, en simple utilisateur
+      - name: Même script sur Fedora, Arch et openSUSE, sans apt
         run: |
-          useradd -m joueur
-          echo 'joueur ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/joueur
-          cp -r Linux /home/joueur/
-          find recu -name '*.deb' -exec cp {} /home/joueur/Linux/Spectre-ORGA-0-Linux.deb \;
-          chown -R joueur /home/joueur
-          cat > /tmp/essai.sh <<'FIN'
+          cat > essai.sh <<'FIN'
           set -e
           cd ~
           bash Linux/installer.sh
@@ -117,4 +97,23 @@ jobs:
           test -e .local/share/fr.spectreorga.app
           ! curl -sI http://127.0.0.1:8642/a
           FIN
-          sudo -u joueur -H bash /tmp/essai.sh
+          essai() {
+            docker run --rm -v "$PWD/Linux:/Linux:ro" -v "$PWD/essai.sh:/essai.sh:ro" "$2" sh -c "$3 && useradd -m joueur && echo 'joueur ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/joueur && cp -r /Linux /home/joueur/ && chown -R joueur /home/joueur && sudo -u joueur -H bash /essai.sh" > "$1.txt" 2>&1 && echo "$1 : réussi" && return
+            echo "$1 : échec"; tail -50 "$1.txt"; return 1
+          }
+          essai Fedora fedora:latest "dnf install -y sudo xorg-x11-server-Xvfb dbus-daemon procps-ng curl tar gzip" & a=$!
+          essai Arch archlinux:latest "pacman -Syu --noconfirm sudo xorg-server-xvfb dbus procps-ng curl tar gzip" & b=$!
+          essai openSUSE opensuse/tumbleweed:latest "zypper --non-interactive install sudo shadow xorg-x11-server-Xvfb dbus-1-daemon procps curl tar gzip" & c=$!
+          r=0; for p in $a $b $c; do wait "$p" || r=1; done; exit $r
+      - name: Déposer dans les téléchargements
+        if: inputs.version != ''
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          N="Spectre-ORGA-${VERSION#v}-Linux"
+          cp applis/bureau/target/release/bundle/appimage/*.AppImage "$N.AppImage"
+          cp applis/bureau/target/release/bundle/deb/*.deb "$N.deb"
+          gh release upload "$VERSION" "$N.AppImage" "$N.deb" --clobber
+      - uses: actions/upload-artifact@v4
+        if: always()
+        continue-on-error: true
+        with: { name: capture-linux, path: capture-linux.png, retention-days: 3 }
