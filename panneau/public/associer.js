@@ -51,16 +51,17 @@ function pret() {
 // Android : l'appli se télécharge depuis GitHub ou le PC ; elle reçoit ensuite l'adresse, et le code ou la clé.
 async function accueilAndroid() {
   if (!(await fetch('spectre-orga.apk', { method: 'HEAD' }).catch(() => null))?.ok) return false;
+  const apk = (await fetch('lien-android').then((r) => r.json()).catch(() => null))?.lien ?? '/telecharger';
   const passe = code || cle || (associe && (await envoyer('/api/icone')).cle) || '';
   const h = document.createElement('h2'), liste = document.createElement('ol'), boutons = document.createElement('div');
   h.textContent = 'Installer l’appli Android';
   for (const t of [`${installer ? 'Le téléchargement démarre. Ouvrez ensuite le fichier' : 'Téléchargez l’appli, puis ouvrez le fichier'}. Android demande une autorisation : acceptez.`, 'Revenez ici et touchez « Ouvrir dans l’appli ».', 'L’appli propose de poser son icône sur l’écran d’accueil : acceptez, le QR code ne servira plus.']) { const li = document.createElement('li'); li.textContent = t; liste.append(li); }
   boutons.className = 'boutons';
-  for (const [t, lien, classe] of [['Ouvrir dans l’appli', `spectreorga://${location.host}/${passe}`, installer], [installer ? 'Télécharger de nouveau' : 'Télécharger l’appli', '/telecharger', !installer]].sort((x, y) => y[2] - x[2])) { const a = document.createElement('a'); a.textContent = t; a.href = lien; a.className = `bouton${classe ? ' principal' : ''}`; boutons.append(a); }
+  for (const [t, lien, classe] of [['Ouvrir dans l’appli', `spectreorga://${location.host}/${passe}`, installer], [installer ? 'Télécharger de nouveau' : 'Télécharger l’appli', apk, !installer]].sort((x, y) => y[2] - x[2])) { const a = document.createElement('a'); a.textContent = t; a.href = lien; a.className = `bouton${classe ? ' principal' : ''}`; boutons.append(a); }
   const suite = document.createElement('button'); suite.type = 'button'; suite.textContent = 'Continuer dans le navigateur'; suite.onclick = async () => { if (associe || (code ? await associer() : (montrer('saisie'), false))) location.href = 'bord.html'; }; boutons.append(suite);
   $('pret').querySelector('h1').textContent = 'Spectre ORGA'; $('ouvrir').hidden = true;
   $('conseil').replaceChildren(h, liste, boutons); montrer('pret');
-  if (installer) location.assign('/telecharger');
+  if (installer) location.assign(apk);
   return true;
 }
 

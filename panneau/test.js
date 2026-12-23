@@ -522,6 +522,7 @@ test('mise à jour : réglée depuis le PC, posée quand plus personne ne regard
   const { p, port, sim } = await monter(t, { maj, fichierConfig, delaiMaj: 300, surVide: () => { arrets++; } });
   const poste = (corps) => requete(port, '/api/maj', { methode: 'POST', corps });
   assert.equal((await requete(port, '/telecharger')).entetes.location, '/spectre-orga.apk', 'rien de public : l’appli vient du PC');
+  assert.equal((await requete(port, '/lien-android')).json.lien, '/spectre-orga.apk');
   const flux = http.get({ host: '127.0.0.1', port, path: '/api/flux' }), recus = []; // une page ouverte
   flux.on('response', (r) => r.on('data', (d) => recus.push(String(d)))); flux.on('error', () => {});
   t.after(() => flux.destroy());
@@ -531,6 +532,7 @@ test('mise à jour : réglée depuis le PC, posée quand plus personne ne regard
   await attendre(() => maj.etat === 'prete', 'téléchargement');
   assert.ok(recus.join('').includes('"etat":"prete"'), 'la page est prévenue');
   assert.match((await requete(port, '/telecharger')).entetes.location, /releases\/download\/v1\.2\.0\/Spectre-ORGA-1\.2\.0-Android\.apk$/, 'publique : l’appli vient de GitHub');
+  assert.equal((await requete(port, '/lien-android')).json.lien, (await requete(port, '/telecharger')).entetes.location, 'même fichier, sans détour par le PC');
   await new Promise((ok) => setTimeout(ok, 1500));
   assert.deepEqual([lances, arrets], [[], 0], 'jamais pendant qu’une page est ouverte');
   flux.destroy();

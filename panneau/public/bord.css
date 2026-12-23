@@ -23,6 +23,7 @@ section { background: var(--bloc); padding: 1.125rem 1.375rem; display: flex; fl
 .haut > a, #plein { color: var(--discret); padding: 0 .5rem; }
 :is(.haut button, .haut a, .filtres button):hover { background: rgb(95 178 255 / .13); }
 :is(.vues, .filtres) :is([aria-pressed="true"], [aria-current]) { background: linear-gradient(#c3e0ff, #8fc6ff); color: #061325; font-weight: 600; }
+:is(#plein, #sortir) svg { flex: none; width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } #plein { gap: .5rem; }
 .solde { font-size: 1.375rem; font-weight: 600; white-space: nowrap; }
 .solde small { font-size: .875rem; font-weight: 400; color: var(--discret); }
 #solde-ecart { font-size: 1rem; font-weight: 400; color: var(--discret); }
@@ -32,6 +33,11 @@ section { background: var(--bloc); padding: 1.125rem 1.375rem; display: flex; fl
 .doux button { min-height: 2.75rem; margin-left: .75rem; padding: 0 .75rem; border: 0; background: none; color: var(--discret); cursor: pointer; }
 .oral { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 main { position: relative; flex: 1; min-height: 0; display: grid; gap: .625rem; }
+
+/* Plein écran d'un téléphone ou d'une tablette : la vue seule. « bande » : 48 px réservés au bouton de sortie ; « coin » : il tient à côté des touches */
+[data-plein] :is(.haut, #avis-icone) { display: none; }
+[data-plein] body { padding-top: env(safe-area-inset-top); } [data-plein] body:has(#deck:not([hidden])) { background: var(--boitier); } [data-plein="bande"] body { padding-top: calc(48px + env(safe-area-inset-top)); }
+#sortir { position: fixed; z-index: 4; top: env(safe-area-inset-top); right: env(safe-area-inset-right); width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--discret); cursor: pointer; } #sortir[hidden] { display: none; }
 
 /* ---------- Deck : ranger() dans bord.js fixe --t, --s, --m et --colonnes ---------- */
 .deck { background: radial-gradient(90% 80% at 50% 0, #1d2b40, #0a0d13 70%); }
@@ -210,11 +216,13 @@ main { position: relative; flex: 1; min-height: 0; display: grid; gap: .625rem; 
 @media (max-width: 1100px) and (min-width: 721px) { .haut .joueur strong { display: none; } }
 @media (max-width: 720px) {
   .carriere, .session { grid-template-columns: minmax(0, 1fr); }
-  #plein, .filtres p { display: none; }
-  .haut { padding-inline: 1rem; } #appareils, #autre-pc { margin-left: auto; }
+  .filtres p { display: none; }
+  .haut { padding-inline: 1rem; } #plein { margin-left: auto; padding: 0 .75rem; } #appareils, #autre-pc { margin-left: auto; } :is(#appareils, #autre-pc):not([hidden]) ~ #plein { margin-left: 0; }
+  #plein-texte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .vues { position: fixed; z-index: 3; inset: auto 0 0; margin: 0; gap: 0; padding: .25rem .375rem calc(.25rem + env(safe-area-inset-bottom)); background: #101113; border-top: 1px solid var(--filet); }
   .vues > * { flex: 1 1 auto; justify-content: center; min-height: 3rem !important; padding: 0 .25rem !important; font-size: .9375rem !important; }
   body { padding-bottom: calc(3.5rem + env(safe-area-inset-bottom)); }
+  [data-plein] body { padding-bottom: 0; }
   .message { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
   .session dl { grid-template-columns: 1fr 1fr; }
   .i-code { grid-template-columns: minmax(0, 1fr); justify-items: center; } .qr { max-width: 17rem; }

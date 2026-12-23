@@ -20,7 +20,7 @@ Aux commandes, il montre le vaisseau. À pied, il passe seul à votre personnage
 
 ### Sur tous vos appareils
 
-Windows, Mac, Linux, Android, iPhone et iPad, sans boîtier à acheter. Choisissez 32 touches, ou 15 plus grandes, pour chaque appareil. Un QR code suffit pour installer un téléphone ou une tablette.
+Windows, Mac, Linux, Android, iPhone et iPad, sans boîtier à acheter. Choisissez 32 touches, ou 15 plus grandes, pour chaque appareil, en plein écran si vous voulez. Un QR code suffit pour installer un téléphone ou une tablette.
 
 <table>
 <tr>
@@ -78,6 +78,8 @@ L'appli n'est pas signée par un éditeur payant, d'où ces messages :
 - **Windows** : **Informations complémentaires > Exécuter quand même**.
 - **Mac** : au premier refus, **Réglages Système > Confidentialité et sécurité > Ouvrir quand même**.
 - **Android** : autorisez l'installation depuis le navigateur quand il le demande.
+
+Toujours refusé ? L'aide passe en revue [chaque message et sa solution](AIDE.md#le-téléchargement-ou-linstallation-est-refusé).
 
 ## Mises à jour
 

@@ -11,10 +11,12 @@
 **Utiliser**
 - [Le deck](#le-deck)
 - [Couleurs et signes](#couleurs-et-signes)
+- [Plein écran](#plein-écran)
 - [Les autres vues](#les-autres-vues)
 - [Le mini deck par-dessus le jeu](#le-mini-deck-par-dessus-le-jeu)
 
 **Dépanner**
+- [Le téléchargement ou l'installation est refusé](#le-téléchargement-ou-linstallation-est-refusé)
 - [Le jeu ne se relie pas](#le-jeu-ne-se-relie-pas)
 - [Une touche ne fait rien](#une-touche-ne-fait-rien)
 - [Un appareil ne se connecte pas](#un-appareil-ne-se-connecte-pas)
@@ -28,7 +30,7 @@
 Commencez toujours par lui : c'est le seul qui lit Star Citizen, les autres appareils s'y relient.
 
 1. Dans les [téléchargements](https://github.com/sebhoudelet-afk/Spectre-ORGA-releases/releases/latest), prenez `Spectre-ORGA-…-Windows.exe`.
-2. Lancez-le. Si Windows affiche un écran bleu : **Informations complémentaires > Exécuter quand même**. L'appli n'est pas signée par un éditeur payant.
+2. Lancez-le. Si Windows affiche un écran bleu : **Informations complémentaires > Exécuter quand même**. L'appli n'est pas signée par un éditeur payant. [Autre blocage ?](#le-téléchargement-ou-linstallation-est-refusé)
 3. Ouvrez **Spectre ORGA**, puis choisissez **Star Citizen tourne sur ce PC**.
 
 ### 2. Relier Star Citizen
@@ -64,7 +66,7 @@ Sur le PC, ouvrez **Réglages**, puis **Afficher le QR code**. Si Windows demand
 **Android** (7.0 ou plus récent)
 
 1. Visez le QR code : l'appli se télécharge.
-2. Ouvrez le fichier et installez-le. Android demande d'autoriser l'installation depuis le navigateur, c'est normal.
+2. Ouvrez le fichier et installez-le. Android demande d'autoriser l'installation depuis le navigateur, c'est normal. [Il refuse ?](#le-téléchargement-ou-linstallation-est-refusé)
 3. Revenez dans le navigateur et touchez **Ouvrir dans l'appli**.
 4. L'appli propose de poser son icône sur l'écran d'accueil : acceptez.
 
@@ -112,6 +114,16 @@ Sur le PC de jeu, ouvrez **Mes appareils** : la page donne l'adresse à ouvrir e
 | Triangle | Le jeu a refusé l'action |
 | « — » | Le jeu n'envoie pas cette valeur |
 
+### Plein écran
+
+Le bouton **Plein écran** est en haut à droite, sur ordinateur, téléphone et tablette. Sur un petit écran, il se réduit à quatre coins de cadre.
+
+Sur téléphone et tablette, le bandeau et les onglets disparaissent et la vue ouverte prend leur place. Pour en sortir, touchez les quatre coins en haut à droite.
+
+<p align="center"><img src="docs/images/ipad-plein-ecran.jpg" width="620" alt="Deck de 32 touches en plein écran sur une tablette, sans le bandeau"></p>
+
+Ouvrez de préférence l'appli avec son icône : les barres du navigateur ont déjà disparu, et le plein écran est retenu d'une fois sur l'autre. Dans Safari sur iPhone, ces barres restent toujours visibles.
+
 ### Les autres vues
 
 | Vue | Ce qu'elle montre |
@@ -139,6 +151,38 @@ C'est une fenêtre Windows ordinaire : rien n'est ajouté au jeu.
 <br clear="right">
 
 ## Dépanner
+
+### Le téléchargement ou l'installation est refusé
+
+Spectre ORGA n'est pas signé par un éditeur payant, et peu de gens l'ont encore téléchargé. Les protections se méfient pour cette raison. Prenez toujours les fichiers dans les [téléchargements officiels](https://github.com/sebhoudelet-afk/Spectre-ORGA-releases/releases/latest), jamais ailleurs.
+
+**Windows**
+
+| Ce que vous voyez | Que faire |
+|---|---|
+| Le navigateur dit que le fichier **n'est pas fréquemment téléchargé** | Dans la liste des téléchargements, ouvrez le menu du fichier, choisissez **Conserver**, puis confirmez |
+| Écran bleu **Windows a protégé votre ordinateur** | **Informations complémentaires > Exécuter quand même** |
+| **Contrôle intelligent des applications** a bloqué l'appli | Windows 11 ne permet aucune exception pour une seule appli. Tant que cette protection est active, Spectre ORGA ne peut pas s'installer sur ce PC |
+| L'antivirus supprime le fichier | N'insistez pas : écrivez à l'adresse en bas de cette page, avec le nom de l'antivirus et celui de la menace affichée |
+
+**Android**
+
+| Ce que vous voyez | Que faire |
+|---|---|
+| Le navigateur **n'est pas autorisé à installer** des applis | Touchez **Paramètres** dans le message, autorisez cette source, puis revenez en arrière |
+| **Bloqueur automatique**, sur un Samsung | Il refuse toute appli hors magasin. Si vous faites confiance à l'appli, Samsung propose de le couper le temps de l'installation : **Paramètres > Sécurité et confidentialité > Bloqueur automatique**. Remettez-le ensuite ; il faudra le couper de nouveau pour une mise à jour de l'appli |
+| **Play Protect** avertit que l'appli est inconnue | Ouvrez les détails du message : s'il propose d'installer quand même, le choix vous revient |
+| Rien de tout cela ne passe | Touchez **Continuer dans le navigateur** : le deck marche aussi sans installer l'appli |
+
+**iPhone et iPad** : il n'y a aucun fichier à télécharger. L'appli s'ajoute depuis Safari, voir [Téléphone et tablette](#3-téléphone-et-tablette).
+
+**Mac** : après le premier refus, ouvrez **Réglages Système > Confidentialité et sécurité**, descendez, puis **Ouvrir quand même**.
+
+**Vérifier un fichier** : la page des téléchargements affiche l'empreinte SHA-256 de chacun. Sous Windows, comparez-la avec celle que donne PowerShell :
+
+```powershell
+Get-FileHash "$HOME\Downloads\Spectre-ORGA-*-Windows.exe"
+```
 
 ### Le jeu ne se relie pas
 

@@ -136,6 +136,8 @@ function creerPanneau({ urlJeu, phrase = '', reseau = false, demo = false, fichi
 
     if (['GET', 'HEAD'].includes(req.method) && !chemin.startsWith('/api/')) {
       // L'appli Android vient de GitHub quand elle y est publique, sinon du PC : c'est le même fichier.
+      // La page d'installation prend son adresse directe : passer par ce PC, non chiffré, fait refuser le fichier à certains navigateurs.
+      if (chemin === '/lien-android') return repondre(res, 200, { lien: maj?.android ?? '/spectre-orga.apk' });
       if (chemin === '/telecharger') { res.writeHead(302, { location: maj?.android ?? '/spectre-orga.apk', 'cache-control': 'no-store' }); return res.end(); }
       const nom = { '/': 'index.html', '/a': 'associer.html', '/i': 'associer.html' }[chemin] ?? path.basename(chemin); // adresses courtes des QR codes : /a associe, /i installe
       const fichier = path.join(PUBLIC, nom);

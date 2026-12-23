@@ -5,7 +5,7 @@ import { creerTouche, creerBande } from './deck.js';
 import { DECKS, pageAuto } from './disposition.js';
 import { Commandes } from './appui.js';
 import { creerReglages } from './reglages.js';
-import { coque, local, installee, associer } from './coque.js';
+import { coque, local, systeme, installee, associer } from './coque.js';
 
 const el = Object.fromEntries([...document.querySelectorAll('[id]')].map((e) => [e.id, e]));
 const texte = (id, v) => poser(el[id], 'texte', v);
@@ -43,7 +43,7 @@ function annoncer(t) { texte('message', t); visible('message', true); clearTimeo
 // Nombre de touches : chaque appareil garde le sien.
 const COLONNES = { 32: [8, 6, 5, 4], 15: [5, 3] }, ORDRE = ['vol', 'vaisseau', 'pied', 'social', 'armes', 'scan', 'minage', 'recup']; // ORDRE : points au bas des touches de page
 const souvenir = (v) => { try { if (v) localStorage.setItem('touches', v); return localStorage.getItem('touches'); } catch { return null; } };
-let taille = souvenir() === '15' ? 15 : 32;
+let taille = souvenir() === '15' ? 15 : 32, seul = false; // seul : plein écran d'un appareil tactile, sans le bandeau
 let page = 'vol', derniere = 'vol', feuille = 0, auto = null, touches = [], noires = []; // derniere : la page elle-même, même quand la liste des pages est ouverte
 const outils = {
   commandes, aller: ouvrirPage, suite: () => ouvrirPage(page, (feuille + 1) % DECKS[taille].pages[page].feuilles.length), lien: () => lien, rafraichir: () => majTouches(),
@@ -69,22 +69,31 @@ function garnir(n) {
   noires = Array.from({ length: n }, () => creerTouche({ type: 'vide' }, outils).el); el.touches.append(...noires);
 }
 function majTouches() { for (const t of touches) t.maj(trame); }
+const SORTIE = 48; // côté du bouton « Quitter le plein écran », en pixels
 function changerTaille(n) { taille = n; souvenir(String(n)); ouvrirPage(derniere); ranger(); }
 
 // Taille des touches : la plus grande qui tienne, selon le nombre de touches et la forme de l'écran.
-function ranger() {
-  const L = el.deck.clientWidth, H = el.deck.clientHeight;
-  if (!L) return;
-  const cadre = L >= 900 && H >= 640, m = cadre ? 24 : L < 600 ? 10 : 16, bande = L >= 700 && H >= 440, haut = H >= 420, petite = Math.min(104, Math.round(L / 3.9)), formats = COLONNES[taille];
+function mesurer(L, H) {
+  const cadre = !seul && L >= 900 && H >= 640, m = cadre ? 24 : L < 600 ? 10 : 16, bande = L >= 700 && H >= 440, haut = H >= 420, petite = Math.min(104, Math.round(L / 3.9)), formats = COLONNES[taille];
   let choix = null;
   for (const n of formats) {
-    const r = Math.ceil(taille / n), large = (L - (cadre ? 3.6 : 2) * m) / (n + (n - 1) * 0.09), libre = H - 2 * m - (haut && !bande ? petite : 0), bas = libre / (r + (r - 1) * 0.09 + (cadre ? 0.36 : 0) + (bande ? n * 0.109 + 0.1 : haut ? 0.1 : 0));
-    const t = Math.min(large, bas); if (!choix || t > choix.t) choix = { n, t };
+    const r = Math.ceil(taille / n), large = (L - (cadre ? 3.6 : 2) * m) / (n + (n - 1) * 0.09), fixe = 2 * m + (haut && !bande ? petite : 0), rangees = r + (r - 1) * 0.09 + (cadre ? 0.36 : 0) + (bande ? n * 0.109 + 0.1 : haut ? 0.1 : 0);
+    const t = Math.min(large, (H - fixe) / rangees); if (!choix || t > choix.t) choix = { n, t, vide: H - fixe - t * rangees };
   }
   // Téléphone : de grosses touches qu'on fait défiler valent mieux que de toutes petites.
-  if (choix.t < 72 && L < 700) { const n = L < H ? formats.at(-1) : formats[0]; choix = { n, t: (L - 2 * m) / (n * 1.09 - 0.09) }; }
-  const { n } = choix, colonne = DECKS[taille].colonne.length > 0 && n > 4; garnir(n > 4 ? n * Math.ceil(taille / n) - taille : 0);
-  const t = Math.floor(choix.t), largeur = t * n + Math.round(t * 0.09) * (n - 1), s = bande ? Math.floor(largeur / 10) : petite;
+  if (choix.t < 72 && L < 700) { const n = L < H ? formats.at(-1) : formats[0]; choix = { n, t: (L - 2 * m) / (n * 1.09 - 0.09), vide: 0 }; }
+  const { n, vide } = choix, t = Math.floor(choix.t), largeur = t * n + Math.round(t * 0.09) * (n - 1);
+  return { cadre, m, bande, haut, petite, n, t, largeur, place: Math.max(vide, haut ? 0 : L - largeur) / 2 >= SORTIE }; // la bande, elle, prend toute la largeur
+}
+function ranger() {
+  const L = el.deck.clientWidth, racine = document.documentElement;
+  if (!L) return;
+  // Plein écran : le bouton de sortie se pose à côté des touches s'il y a la place, sinon une bande lui est réservée en haut.
+  const H = el.deck.clientHeight + (racine.dataset.plein === 'bande' ? SORTIE : 0);
+  let mesure = mesurer(L, H);
+  if (seul) { racine.dataset.plein = mesure.place ? 'coin' : 'bande'; if (!mesure.place) mesure = mesurer(L, H - SORTIE); }
+  const { cadre, m, bande, haut, petite, n, t, largeur } = mesure, colonne = DECKS[taille].colonne.length > 0 && n > 4; garnir(n > 4 ? n * Math.ceil(taille / n) - taille : 0);
+  const s = bande ? Math.floor(largeur / 10) : petite;
   for (const [k, v] of [['--t', `${t}px`], ['--s', `${haut ? s : 0}px`], ['--m', `${m}px`], ['--colonnes', n]]) el.boitier.style.setProperty(k, v);
   poser(el.boitier, 'data-cadre', cadre ? 'oui' : null); poser(el.boitier, 'data-large', colonne ? 'oui' : null); poser(el.boitier, 'data-touches', String(taille)); poser(el.bande, 'hidden', !haut);
 }
@@ -279,13 +288,31 @@ function choisirVue(v) {
 }
 for (const n of VUES) el[`b-${n}`].onclick = () => choisirVue(n);
 for (const b of document.querySelectorAll('[data-jours]')) b.onclick = () => { jours = Number(b.dataset.jours); for (const x of document.querySelectorAll('[data-jours]')) x.setAttribute('aria-pressed', String(x === b)); afficherCarriere(); };
-// Dans l'appli de bureau, la mini fenêtre et le plein écran sont ceux du système.
-el.plein.onclick = () => (coque ? location.assign('spectre://plein-ecran') : document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+// Plein écran. Sur ordinateur, celui du système ou du navigateur. Sur téléphone et tablette, la vue ouverte prend en plus
+// la place du bandeau : c'est tout ce qui reste à gagner dans une appli installée, et sur iPhone, où Safari garde ses barres.
+const tactile = ['ios', 'android'].includes(systeme), retenir = (v) => { try { if (v !== undefined) localStorage.setItem('plein', v ? 'oui' : ''); return localStorage.getItem('plein') === 'oui'; } catch { return false; } };
+const agrandi = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
+function agrandir(oui) {
+  const r = document.documentElement;
+  try { (oui ? r.requestFullscreen ?? r.webkitRequestFullscreen : document.exitFullscreen ?? document.webkitExitFullscreen)?.call(oui ? r : document)?.catch?.(() => {}); } catch { /* refusé : la vue garde quand même toute la page */ }
+}
+function isoler(oui) {
+  if (oui === seul) return;
+  seul = oui; if (oui) document.documentElement.dataset.plein = 'bande'; else delete document.documentElement.dataset.plein;
+  visible('sortir', oui); cacherBulle(); ranger(); if (installee) retenir(oui);
+}
+el.plein.onclick = () => {
+  if (coque && !tactile) { location.assign('spectre://plein-ecran'); return; }
+  if (tactile) isoler(true);
+  if (!installee) agrandir(!agrandi());
+};
+el.sortir.onclick = () => { isoler(false); if (agrandi()) agrandir(false); el.plein.focus({ preventScroll: true }); };
 if (coque === 'bureau') el.mini.href = 'spectre://mini';
 visible('appareils', local); visible('mini', local || coque === 'bureau'); visible('autre-pc', Boolean(coque));
-visible('plein', coque !== 'android' && (coque || document.fullscreenEnabled) && !(installee && !coque));
+visible('plein', tactile || coque || document.fullscreenEnabled && !installee);
 addEventListener('keydown', (e) => { if (e.key === 'F11' && coque === 'bureau') { e.preventDefault(); el.plein.click(); } });
-document.onfullscreenchange = () => { el.plein.textContent = document.fullscreenElement ? 'Quitter le plein écran' : 'Plein écran'; };
+// Sortie par un geste du système : le bandeau revient aussi.
+document.onfullscreenchange = document.onwebkitfullscreenchange = () => { texte('plein-texte', agrandi() ? 'Quitter le plein écran' : 'Plein écran'); if (tactile && !agrandi()) isoler(false); };
 
 function signaler() {
   poser(el.liaison, 'data-etat', lien); texte('liaison-texte', LIENS[lien]?.[0] || '');
@@ -328,5 +355,6 @@ new ResizeObserver(ranger).observe(el.deck);
 ouvrirPage(page);
 const demandee = location.hash.replace('#vue-', '');
 choisirVue(VUES.includes(demandee) ? demandee : 'deck');
+if (tactile && installee && retenir()) isoler(true); // l'appli rouvre comme on l'a laissée
 horloge(); setInterval(horloge, 5000);
 signaler(); ouvrir();
