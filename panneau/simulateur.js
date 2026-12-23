@@ -182,6 +182,8 @@ function carriereDemo() {
     });
   }
   const il = (min) => Date.now() - min * 6e4;
+  // Les totaux de la session en cours suivent son journal.
+  Object.assign(sessions.at(-1), { sauts: 1, reussies: 1, echouees: 0, abandonnees: 0, gains: 18500, versements: 1, fret: 343696, ventes: 0, achats: 2400, chutes: 1, contrats: { 'Livraison locale': 1 } });
   sessions.at(-1).journal = [
     { t: il(88), type: 'lieu', texte: 'New Babbage' }, { t: il(71), type: 'saut', texte: 'Saut vers MIC-L1' }, { t: il(66), type: 'lieu', texte: 'MIC-L1' },
     { t: il(52), type: 'reussies', texte: 'Livraison locale' }, { t: il(52), type: 'gain', texte: 'Prime de mission', montant: 18500 }, { t: il(31), type: 'achats', texte: 'Achat en boutique', montant: 2400 },

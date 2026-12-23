@@ -1,12 +1,57 @@
-<p align="center"><img src="applis/icones/logo-orga.png" width="175" alt="Logo Spectre, Resource and Piracy"></p>
+<p align="center"><img src="applis/icones/logo-orga.png" width="150" alt="Logo Spectre, Resource and Piracy"></p>
 
-# Spectre ORGA
+<h1 align="center">Spectre ORGA</h1>
 
-Un deck de touches à écran pour **Star Citizen**, sur tous vos appareils, sans boîtier à acheter : vol, boucliers, santé, soif, saut quantum, mission suivie, carrière, et les actions du jeu en un appui.
+<p align="center">Le tableau de bord de <b>Star Citizen</b> sur votre deuxième écran, votre tablette et votre téléphone.<br>Vol, boucliers, santé, soif, saut quantum, missions, carrière, et les commandes du jeu en un appui.</p>
+
+<p align="center"><a href="../../releases/latest"><b>Télécharger</b></a> · <a href="AIDE.md"><b>Aide</b></a> · <a href="mailto:sebhoudelet@gmail.com"><b>Contact</b></a></p>
+
+<p align="center"><img src="docs/images/deck-32.jpg" width="900" alt="Deck de 32 touches en vol : vitesse, boucliers, coque, carburant, voyants et commandes"></p>
 
 > Projet de joueurs, **non officiel et indépendant**. Ni approuvé ni soutenu par Roberts Space Industries ou Cloud Imperium Games. Gratuit, sans publicité.
 
+## Présentation
+
+### Un deck qui suit ce que vous faites
+
+Aux commandes, il montre le vaisseau. À pied, il passe seul à votre personnage : santé, pouls, oxygène, soif, faim, température, mission et gestes. Il a aussi des pages pour les armes, le scan, le minage et la récupération.
+
+<p align="center"><img src="docs/images/a-pied.jpg" width="900" alt="Deck à pied : santé, pouls, oxygène, soif, faim, mobiGlas, carte et gestes"></p>
+
+### Sur tous vos appareils
+
+Windows, Mac, Linux, Android, iPhone et iPad, sans boîtier à acheter. Choisissez 32 touches, ou 15 plus grandes, pour chaque appareil. Un QR code suffit pour installer un téléphone ou une tablette.
+
+<table>
+<tr>
+<td align="center" width="68%"><img src="docs/images/ipad-deck-15.jpg" alt="Deck de 15 touches sur une tablette"></td>
+<td align="center" width="32%"><img src="docs/images/iphone-deck-15.jpg" alt="Deck de 15 touches sur un téléphone"></td>
+</tr>
+<tr>
+<td align="center">Tablette</td>
+<td align="center">Téléphone</td>
+</tr>
+</table>
+
+### Tous les instruments
+
+Cap, vitesse, altitude, force G, boucliers, carburant, quantum, pilotage, armes, énergie, réseau : tout ce que le jeu envoie tient sur une page.
+
+<p align="center"><img src="docs/images/instruments.jpg" width="900" alt="Vue Instruments : cadrans de vol, voyants et valeurs du vaisseau"></p>
+
+### Votre session et votre carrière
+
+Temps de jeu, missions, argent, vaisseaux pilotés, lieux fréquentés, pertes et records, relevés dans les journaux du jeu.
+
+<p align="center"><img src="docs/images/carriere.jpg" width="900" alt="Vue Carrière : heures de jeu, argent, missions, vaisseaux et lieux"></p>
+
+<p align="center"><img src="docs/images/session.jpg" width="900" alt="Vue Session : chiffres de la partie en cours, temps de jeu et journal"></p>
+
+<sub>Images du mode démo : pilote, vaisseau et chiffres sont inventés.</sub>
+
 ## Installer
+
+Le pas à pas en images est dans l'**[aide](AIDE.md)**.
 
 L'appli tourne d'abord sur le **PC de jeu** : c'est lui qui lit Star Citizen. Les autres appareils s'y relient, sur le même réseau.
 Les fichiers sont dans l'onglet **[Releases](../../releases/latest)**.
@@ -17,7 +62,7 @@ Les fichiers sont dans l'onglet **[Releases](../../releases/latest)**.
 | **Android** | Sur le PC : **Réglages**, puis visez le QR code avec l'appareil photo. L'appli se télécharge toute seule |
 | **iPhone, iPad** | Même QR code, puis dans Safari : **Partager > Sur l'écran d'accueil** pour poser l'icône |
 | **Mac** | Ouvrez `Spectre-ORGA-…-Mac.dmg` et glissez l'appli dans Applications. Elle trouve le PC toute seule |
-| **Linux** | `Spectre-ORGA-…-Linux.AppImage` (à rendre exécutable), ou le `.deb` sur Ubuntu et Debian |
+| **Linux** | Mettez le `.deb` dans le dossier [`Linux`](Linux) et lancez `installer.sh`. Ou prenez l'`.AppImage`, à rendre exécutable |
 
 Le QR code ne sert qu'à l'installation. Ensuite, l'icône **Spectre ORGA** de l'écran d'accueil ouvre le deck directement ; l'appli Android propose de la poser à la première ouverture. Un appareil associé dans le navigateur peut l'ajouter plus tard, depuis ses **Réglages**.
 
@@ -73,6 +118,7 @@ L'appli ne joue jamais à votre place : chaque action part d'un appui volontaire
 | `applis/bureau` | Appli de bureau (Rust, Tauri) : Windows, Mac, Linux |
 | `applis/android` | Appli Android (Java) |
 | `Linux`, `Mac` | Dossiers à copier sur l'ordinateur : `installer.sh` et sa notice. Le `.deb` ou le `.dmg` se pose à côté, il n'est pas dans Git |
+| `docs/images` | Images de cette page et de l'[aide](AIDE.md), prises en mode démo |
 | `applis/icones` | Logo d'origine, emblème redessiné, et `dessiner.py` qui fabrique toutes les icônes |
 
 Pour une nouvelle version, changez son numéro dans `panneau/version.json`, `applis/bureau/tauri.conf.json` et `applis/bureau/Cargo.toml` : les tests vérifient qu'ils concordent. Puis, dans cet ordre :

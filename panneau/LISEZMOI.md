@@ -1,7 +1,7 @@
 # Spectre ORGA : serveur et pages
 
 Infos du vaisseau en direct et touches de commande : second écran, tablette ou téléphone.
-Pour installer les applis, voir la [notice principale](../README.md). Il utilise l'API de télémétrie officielle du jeu (Star Citizen 5.0). Rien à installer à part Node.js, déjà présent sur ce PC.
+Pour installer les applis, voir l'[aide en images](../AIDE.md). Il utilise l'API de télémétrie officielle du jeu (Star Citizen 5.0). Rien à installer à part Node.js, déjà présent sur ce PC.
 
 ## Première utilisation
 
